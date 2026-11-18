@@ -1,0 +1,77 @@
+ATELIER RYTHME pour MPC - installation et mode d'emploi
+=======================================================
+
+Ce qu'il faut
+-------------
+- Une MPC autonome avec MPC OS 3.10.1 ou plus récent.
+  * MPC « Gen 2 » 64 bits (Live III, XL, One G2, Key 37 G2...) : fichier VST/atelier-rythme-arm64.so
+  * MPC 32 bits (Live, Live II, One, One+, X, Key 61, Key 37, Force) : fichier VST/atelier-rythme-arm32.so
+  La MPC choisit toute seule le bon fichier.
+- Une clé USB ou une carte SD (ou le disque interne de la MPC).
+
+Installation
+------------
+1. Sur la clé / carte, crée à la racine un dossier nommé exactement :   VST2 Plugins
+2. Copie dedans le dossier entier « Atelier - VST - Atelier Rythme » (sans le renommer).
+   Résultat :  <clé>/VST2 Plugins/Atelier - VST - Atelier Rythme/plugin.json  (+ VST/, Plugin Skins/...)
+3. Sur la MPC : Menu > Preferences > Enhancements (Beta) : active « Enable Enhancements »
+   puis « External Plugin Support ». Redémarre la MPC si elle le demande.
+4. Branche la clé. Crée une piste « Plugin », et choisis « Atelier Rythme » dans
+   External Plugins (navigateur de plugins).
+
+Utilisation
+-----------
+Lance la lecture de la MPC (PLAY) : le rythme joue, calé sur le tempo et la position de la séquence.
+(Réglage « Lecture = Toujours » : il joue même quand la MPC est arrêtée.)
+
+Page GRILLE (touche de fonction 1)
+  - La grille 8 instruments x 16 pas : touche une case pour ajouter / enlever un coup.
+    Les cases claires sont les temps. En 7/8, 3/4, 6/8 et 12/8 il y a moins de 16 pas.
+  - En haut : pattern joué, style, mesure, et la cohérence du rythme (en %).
+  - Les boutons du bas :
+      NOUVEAU     un nouveau rythme original dans le style choisi
+      MUTER       une variation proche du rythme actuel
+      FILL        un fill (roulement, toms, break...) à la fin de la boucle
+      GHOST       des notes fantômes à la caisse claire
+      SYNCOPER    anticipe certains coups (plus de groove)
+      SIMPLIFIER  enlève le superflu
+      COHERENT    corrige ce qui sonne faux (garde l'originalité)
+      VARIER      fait varier les mesures 2, 3, 4
+      COPIER >    copie le pattern vers le suivant (A -> B...), pour faire une variante
+      MIDI        écrit le pattern en fichier .mid sur la clé (voir plus bas)
+
+Page REGLAGES (touche 2) : Style, Originalité, Complexité, Mesure, Longueur (1, 2 ou 4 mesures),
+  Pattern (A à H), Vue mesure (quelle mesure la grille affiche), Kit de sons, Percu, Swing, Humain,
+  Lo-fi, Volume, Lecture, Notes MIDI.
+  Changer de Style propose aussi le kit, la percu et le swing du style ; appuie ensuite sur NOUVEAU.
+  Changer de Mesure fabrique tout de suite un nouveau rythme dans cette mesure.
+
+Page MIX (touche 3) : volume et coupure (Muet) de chaque instrument.
+
+Les 16 potentiomètres (Q-Links) suivent la disposition de l'écran.
+
+Pads
+  Notes 36 à 43 (pads A01 à A08 en général) : jouent Kick, Caisse, Clap, Charley, Ouvert, Rim, Toms, Percu.
+  Les autres notes rejouent ces 8 sons en boucle (52 à 59, 60 à 67... : 60 = Kick), sauf 44 à 51.
+  Notes 44 à 51 (pads A09 à A16) : choisissent le pattern A à H ; le changement se fait à la mesure suivante.
+  Tu peux donc enregistrer des changements de pattern dans une séquence MPC.
+
+Export MIDI (pour jouer le rythme avec TES samples)
+  Le bouton MIDI écrit le pattern affiché dans :  <clé>/Atelier Rythme MIDI/AR-<pattern>-<style>-001.mid
+  (le numéro augmente à chaque export). Importe ce fichier dans une piste Drum de la MPC.
+  Réglage « Notes MIDI » :
+    GM        notes General MIDI (kick 36, caisse 38, clap 39, charley 42/46, rim 37, tom 45, percu 56)
+    Pads MPC  notes des pads A01-A08 d'un programme Drum MPC classique (37, 36, 42, 82, 40, 38, 46, 44)
+
+Sauvegarde : les 8 patterns, la grille et tous les réglages sont enregistrés avec le projet MPC.
+
+Limites connues
+---------------
+- La MPC ne transmet pas le MIDI qui sort d'un plugin : le plugin joue donc ses propres sons
+  (synthétisés, 9 kits). Pour tes propres samples, utilise l'export MIDI.
+- Plugin non officiel, testé sur PC avec un hôte qui simule la MPC, pas encore sur une vraie MPC.
+  Si l'écran du plugin reste vide, supprime le dossier « Plugin Skins » du plugin : la MPC affiche
+  alors tous les réglages en curseurs standards (et la grille en interrupteurs), tout reste utilisable.
+- Les pads envoient les notes réglées dans le programme MPC ; si les pads ne déclenchent pas les
+  bons sons, vérifie que A01 = note 36 (ou utilise un clavier MIDI).
+- Les textes de l'écran sont sans accents (affichage plus sûr sur la MPC).

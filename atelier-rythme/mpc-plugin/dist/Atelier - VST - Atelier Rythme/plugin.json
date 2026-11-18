@@ -1,0 +1,15 @@
+{
+  "name": "Atelier Rythme",
+  "manufacturer": "Atelier",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "AtRy",
+  "category": "Drums",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "file32": "VST/atelier-rythme-arm32.so",
+  "file64": "VST/atelier-rythme-arm64.so",
+  "description": "Generateur de rythmes de batterie originaux mais coherents (17 styles, 5 mesures), avec ses propres sons, cale sur le tempo de la MPC. Export MIDI.",
+  "license": "MIT"
+}

@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mes Courses</title>
-<meta name="description" content="Liste de courses habituelles avec cases à cocher.">
-<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161a17" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Liste de courses habituelles : on prépare, puis on coche au magasin.">
+<meta name="theme-color" content="#f4f2ec" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courses">
@@ -14,38 +13,66 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone.svg">
+<script>
+  // Applique le thème choisi avant l'affichage, pour éviter un flash de la mauvaise couleur
+  try {
+    const t = JSON.parse(localStorage.getItem("mes-courses-v1") || "{}").theme;
+    if (t === "clair") document.documentElement.dataset.theme = "light";
+    if (t === "sombre") document.documentElement.dataset.theme = "dark";
+  } catch (e) {}
+</script>
 <style>
   :root{
-    --bg:#f6f4ef;
+    --bg:#f4f2ec;
     --surface:#ffffff;
-    --surface-2:#efece5;
-    --border:#e2ddd2;
-    --text-0:#1d211e;
-    --text-1:#5d625d;
-    --text-2:#959a94;
+    --surface-2:#f0ede6;
+    --border:#e4dfd4;
+    --text-0:#1c201d;
+    --text-1:#5b615c;
+    --text-2:#9aa09a;
     --accent:#2f8a57;
     --accent-soft:rgba(47,138,87,0.12);
     --on-accent:#ffffff;
     --danger:#c2453a;
-    --shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
-    --radius:14px;
+    --shadow:0 1px 2px rgba(30,30,20,.05), 0 6px 20px rgba(30,30,20,.05);
+    --voile:rgba(20,20,15,.38);
+    --radius:16px;
     --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme:light;
   }
   @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#161a17;
-      --surface:#1f2420;
-      --surface-2:#272d28;
-      --border:#323a33;
-      --text-0:#eef1ec;
-      --text-1:#a8b0a8;
-      --text-2:#6d766e;
+    :root:not([data-theme="light"]){
+      --bg:#121513;
+      --surface:#1b1f1c;
+      --surface-2:#252b26;
+      --border:#2f3631;
+      --text-0:#edf0eb;
+      --text-1:#a6aea7;
+      --text-2:#6b746d;
       --accent:#4cbf7c;
-      --accent-soft:rgba(76,191,124,0.14);
-      --on-accent:#0d1a12;
+      --accent-soft:rgba(76,191,124,0.15);
+      --on-accent:#0c1a11;
       --danger:#ef7064;
-      --shadow:none;
+      --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+      --voile:rgba(0,0,0,.55);
+      color-scheme:dark;
     }
+  }
+  :root[data-theme="dark"]{
+    --bg:#121513;
+    --surface:#1b1f1c;
+    --surface-2:#252b26;
+    --border:#2f3631;
+    --text-0:#edf0eb;
+    --text-1:#a6aea7;
+    --text-2:#6b746d;
+    --accent:#4cbf7c;
+    --accent-soft:rgba(76,191,124,0.15);
+    --on-accent:#0c1a11;
+    --danger:#ef7064;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+    --voile:rgba(0,0,0,.55);
+    color-scheme:dark;
   }
 
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -57,88 +84,149 @@
     font-size:17px;
     line-height:1.35;
     min-height:100vh;
-    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+    padding-bottom:calc(110px + env(safe-area-inset-bottom));
+    transition:background-color .25s;
   }
-  button, input, select{ font:inherit; color:inherit; }
+  button, input, select, textarea{ font:inherit; color:inherit; }
   button{ cursor:pointer; }
+  button:focus:not(:focus-visible){ outline:none; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  svg.ic{ width:20px; height:20px; flex:none; }
 
-  .page{ max-width:640px; margin:0 auto; padding:0 16px; }
+  .page{ max-width:680px; margin:0 auto; padding:0 16px; }
 
   /* ---------- En-tête ---------- */
   header{
     position:sticky; top:0; z-index:10;
     background:var(--bg);
     padding-top:env(safe-area-inset-top);
+    transition:background-color .25s;
   }
-  .entete{
-    display:flex; align-items:center; gap:12px;
-    padding:14px 0 10px;
-  }
-  .entete h1{ font-size:24px; margin:0; flex:1; letter-spacing:-0.01em; }
+  .entete{ display:flex; align-items:center; gap:10px; padding:14px 0 12px; }
+  .entete h1{ font-size:25px; margin:0; flex:1; letter-spacing:-0.02em; }
   .bouton-icone{
-    width:42px; height:42px; border-radius:12px;
+    width:42px; height:42px; border-radius:12px; flex:none;
     display:grid; place-items:center;
-    background:var(--surface); border:1px solid var(--border);
+    background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow);
   }
-  .bouton-icone svg{ width:20px; height:20px; }
-  .progression{ padding-bottom:12px; }
-  .progression-texte{
-    display:flex; justify-content:space-between;
-    font-size:14px; color:var(--text-1); margin-bottom:6px;
-  }
-  .barre{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
-  .barre > div{ height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .25s; }
 
-  /* ---------- Ajout rapide ---------- */
-  .ajout{
-    display:flex; gap:8px; margin-bottom:14px;
+  .onglets{
+    display:grid; grid-template-columns:1fr 1fr; gap:4px;
+    background:var(--surface-2); padding:4px; border-radius:14px;
   }
+  .onglets button{
+    border:0; background:transparent; border-radius:11px;
+    padding:10px 8px; font-weight:600; color:var(--text-1);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:background-color .2s, color .2s, box-shadow .2s;
+  }
+  .onglets button[aria-selected="true"]{ background:var(--surface); color:var(--text-0); box-shadow:var(--shadow); }
+  .onglets .compte{
+    font-size:13px; min-width:22px; padding:1px 7px; border-radius:99px;
+    background:var(--accent-soft); color:var(--accent);
+  }
+
+  .resume{ padding:12px 0 10px; }
+  .resume-texte{ display:flex; justify-content:space-between; gap:12px; font-size:14px; color:var(--text-1); }
+  .barre{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin-top:7px; }
+  .barre > div{ height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .35s ease; }
+
+  /* ---------- Recherche / ajout ---------- */
+  .ajout{ display:flex; gap:8px; margin:4px 0 10px; }
   .ajout input{
     flex:1; min-width:0;
     padding:12px 14px; border-radius:12px;
-    background:var(--surface); border:1px solid var(--border);
-    outline:none;
+    background:var(--surface); border:1px solid var(--border); outline:none;
   }
   .ajout input:focus{ border-color:var(--accent); }
   .ajout select{
-    max-width:34%;
-    padding:0 8px; border-radius:12px;
+    width:30%; min-width:0; padding:0 6px; border-radius:12px;
     background:var(--surface); border:1px solid var(--border);
   }
   .bouton-plein{
-    border:0; border-radius:12px; padding:0 16px;
+    border:0; border-radius:12px; padding:0 15px;
     background:var(--accent); color:var(--on-accent); font-weight:600;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
   }
 
-  /* ---------- Liste ---------- */
-  .rayon{ margin-bottom:18px; }
-  .rayon h2{
-    font-size:13px; text-transform:uppercase; letter-spacing:.06em;
-    color:var(--text-1); margin:0 4px 6px; font-weight:600;
-    display:flex; justify-content:space-between;
+  .outils{ display:flex; gap:8px; align-items:center; margin:0 0 12px; flex-wrap:wrap; }
+  .outils .espace{ flex:1; }
+  .puce{
+    border:1px solid var(--border); background:var(--surface);
+    border-radius:99px; padding:6px 12px; font-size:14px; color:var(--text-1);
   }
-  .rayon h2 span{ color:var(--text-2); font-weight:500; }
-  .carte{
+
+  /* ---------- Rayons (fenêtres repliables) ---------- */
+  .rayon{
     background:var(--surface); border:1px solid var(--border);
     border-radius:var(--radius); box-shadow:var(--shadow);
-    overflow:hidden;
+    margin-bottom:12px; overflow:hidden;
+    transition:opacity .25s;
   }
-  .article{
-    display:flex; align-items:center;
-    border-top:1px solid var(--border);
-    min-height:54px;
+  .rayon-tete{
+    width:100%; border:0; background:transparent; text-align:left;
+    display:flex; align-items:center; gap:12px;
+    padding:13px 14px; min-height:56px;
   }
+  .rayon-emo{
+    width:34px; height:34px; border-radius:10px; flex:none;
+    display:grid; place-items:center; font-size:19px;
+    background:var(--surface-2);
+  }
+  .rayon-nom{ flex:1; font-weight:650; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pastille{
+    font-size:13px; font-weight:600; min-width:26px; text-align:center;
+    padding:2px 8px; border-radius:99px;
+    background:var(--surface-2); color:var(--text-1);
+  }
+  .rayon.fini .pastille{ background:var(--accent); color:var(--on-accent); }
+  .rayon.fini .rayon-nom{ color:var(--text-1); }
+  .chevron{ color:var(--text-2); transition:transform .28s ease; }
+  .rayon.ferme .chevron{ transform:rotate(-90deg); }
+
+  .corps{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .28s ease; }
+  .rayon.ferme .corps{ grid-template-rows:0fr; }
+  .corps > div{ overflow:hidden; min-height:0; }
+  .lignes{ border-top:1px solid var(--border); }
+
+  /* ---------- Articles ---------- */
+  .article{ display:flex; align-items:center; border-top:1px solid var(--border); min-height:54px; }
   .article:first-child{ border-top:0; }
-  .article label{
-    flex:1; display:flex; align-items:center; gap:14px;
-    padding:12px 4px 12px 14px; cursor:pointer; min-width:0;
-    user-select:none;
+  .article-main{
+    flex:1; min-width:0; border:0; background:transparent; text-align:left;
+    display:flex; align-items:center; gap:14px;
+    padding:12px 4px 12px 16px; cursor:pointer; user-select:none;
   }
+  .article .nom{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:color .2s; }
+  .article .quantite{
+    flex:none; font-size:13px; color:var(--text-1);
+    background:var(--surface-2); border-radius:99px; padding:2px 9px;
+  }
+  .article .plus{
+    flex:none; width:46px; align-self:stretch;
+    border:0; background:transparent; color:var(--text-2);
+    display:grid; place-items:center;
+  }
+
+  /* Préparer : rond à sélectionner */
+  .choix{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    border:2px solid var(--text-2);
+    display:grid; place-items:center;
+    transition:background-color .15s, border-color .15s, transform .15s;
+  }
+  .choix svg{ width:15px; height:15px; color:var(--on-accent); transform:scale(0); transition:transform .15s; }
+  .article.choisi .choix{ background:var(--accent); border-color:var(--accent); }
+  .article.choisi .choix svg{ transform:scale(1); }
+  .article:not(.choisi) .nom{ color:var(--text-1); }
+  .article-main:active .choix{ transform:scale(.9); }
+
+  /* Au magasin : case à cocher */
   .article input[type=checkbox]{
     appearance:none; -webkit-appearance:none; margin:0; flex:none;
     width:26px; height:26px; border-radius:8px;
     border:2px solid var(--text-2); background:transparent;
-    display:grid; place-items:center; transition:background .15s, border-color .15s;
+    display:grid; place-items:center; transition:background-color .15s, border-color .15s;
   }
   .article input[type=checkbox]::after{
     content:""; width:7px; height:13px; margin-top:-3px;
@@ -147,156 +235,170 @@
   }
   .article input[type=checkbox]:checked{ background:var(--accent); border-color:var(--accent); }
   .article input[type=checkbox]:checked::after{ transform:rotate(45deg) scale(1); }
-  .article .nom{ overflow:hidden; text-overflow:ellipsis; }
-  .article .quantite{
-    flex:none; font-size:14px; color:var(--text-1);
-    background:var(--surface-2); border-radius:99px; padding:2px 9px;
-  }
-  .article.coche .nom{ text-decoration:line-through; color:var(--text-2); }
-  .article.coche .quantite{ opacity:.5; }
-  .article .plus{
-    flex:none; width:46px; align-self:stretch;
-    border:0; background:transparent; color:var(--text-2);
-    display:grid; place-items:center;
-  }
-  .article .plus svg{ width:20px; height:20px; }
+  .article.pris .nom{ text-decoration:line-through; color:var(--text-2); }
+  .article.pris .quantite{ opacity:.5; }
 
-  .section-repliable{
-    margin-top:8px;
-  }
-  .section-repliable summary{
-    list-style:none; cursor:pointer;
-    font-size:14px; color:var(--text-1); padding:10px 4px;
-  }
-  .section-repliable summary::-webkit-details-marker{ display:none; }
-  .section-repliable summary::before{ content:"▸ "; }
-  .section-repliable[open] summary::before{ content:"▾ "; }
-  .article.ignore .nom{ color:var(--text-2); }
-
-  .vide{
+  /* ---------- États vides / messages ---------- */
+  .message{
     text-align:center; color:var(--text-1);
-    padding:40px 12px;
+    background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius);
+    padding:30px 18px; margin-bottom:12px;
   }
-  .vide p{ margin:0 0 16px; }
-  .vide .bouton-plein{ padding:12px 18px; }
+  .message .gros{ font-size:38px; display:block; margin-bottom:8px; }
+  .message p{ margin:0 0 14px; }
+  .message p:last-child{ margin-bottom:0; }
+  .message .bouton-plein{ padding:12px 18px; }
+  .message.bravo{ border-style:solid; border-color:var(--accent); background:var(--accent-soft); color:var(--text-0); }
 
   /* ---------- Barre du bas ---------- */
   .barre-bas{
     position:fixed; left:0; right:0; bottom:0; z-index:10;
-    background:linear-gradient(to top, var(--bg) 70%, transparent);
-    padding:16px 16px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 65%, transparent);
+    padding:18px 16px calc(14px + env(safe-area-inset-bottom));
   }
   .barre-bas .page{ display:flex; gap:10px; padding:0; }
   .barre-bas button{
-    flex:1; padding:14px; border-radius:14px;
+    padding:15px 14px; border-radius:15px;
     border:1px solid var(--border); background:var(--surface);
-    font-weight:600; box-shadow:var(--shadow);
+    font-weight:650; box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:center; gap:8px;
   }
-  .barre-bas .principal{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  .barre-bas .principal{ flex:1; background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  .barre-bas button:disabled{ opacity:.45; cursor:default; }
 
-  /* ---------- Feuille (menu du bas) ---------- */
-  .voile{
-    position:fixed; inset:0; z-index:20;
-    background:rgba(0,0,0,.35);
-    display:none; align-items:flex-end; justify-content:center;
+  /* ---------- Fenêtres (dialogues) ---------- */
+  dialog{
+    border:0; padding:0; color:var(--text-0); background:var(--surface);
+    width:min(460px, calc(100% - 32px)); max-height:86vh;
+    border-radius:22px; box-shadow:0 20px 60px rgba(0,0,0,.25);
   }
-  .voile.ouvert{ display:flex; }
-  .feuille{
-    width:100%; max-width:640px;
-    background:var(--surface); border-radius:20px 20px 0 0;
-    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
-    max-height:88vh; overflow:auto;
+  dialog::backdrop{ background:var(--voile); }
+  dialog[open]{ animation:apparaitre .22s ease-out; }
+  dialog[open]::backdrop{ animation:fondu .22s ease-out; }
+  @keyframes apparaitre{ from{ opacity:0; transform:translateY(14px) scale(.98); } }
+  @keyframes fondu{ from{ opacity:0; } }
+  @media (max-width:599px){
+    /* Sur téléphone, la fenêtre monte du bas de l'écran */
+    dialog{
+      width:100%; max-width:100%; margin:auto 0 0; border-radius:22px 22px 0 0;
+      max-height:90vh;
+    }
+    dialog[open]{ animation:monter .26s cubic-bezier(.2,.8,.2,1); }
+    @keyframes monter{ from{ transform:translateY(100%); } }
   }
-  .feuille h3{ margin:0 0 14px; font-size:19px; }
+  .fenetre{ padding:6px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .fenetre-tete{
+    display:flex; align-items:center; gap:10px;
+    position:sticky; top:0; background:var(--surface); padding:12px 0 10px; z-index:1;
+  }
+  .fenetre-tete h3{ flex:1; margin:0; font-size:19px; }
+  .fermer{
+    width:36px; height:36px; border-radius:50%; border:0;
+    background:var(--surface-2); color:var(--text-1);
+    display:grid; place-items:center;
+  }
   .champ{ display:block; margin-bottom:12px; }
-  .champ span{ display:block; font-size:13px; color:var(--text-1); margin-bottom:5px; }
+  .champ > span{ display:block; font-size:13px; color:var(--text-1); margin-bottom:5px; }
   .champ input, .champ select, .champ textarea{
     width:100%; padding:12px; border-radius:12px;
     border:1px solid var(--border); background:var(--bg); outline:none;
-    font:inherit; color:inherit;
   }
-  .champ textarea{ min-height:140px; font-size:14px; resize:vertical; }
-  .actions{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .champ input:focus, .champ select:focus, .champ textarea:focus{ border-color:var(--accent); }
+  .champ textarea{ min-height:130px; font-size:13px; resize:vertical; font-family:ui-monospace, monospace; }
+  .quantites{ display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+  .quantites button{ border:1px solid var(--border); background:var(--surface-2); border-radius:99px; padding:4px 11px; font-size:14px; }
+  .actions{ display:flex; flex-direction:column; gap:8px; margin-top:8px; }
   .actions button{
-    padding:13px; border-radius:12px; border:1px solid var(--border);
-    background:var(--surface-2); font-weight:600; text-align:center;
+    padding:13px; border-radius:13px; border:1px solid var(--border);
+    background:var(--surface-2); font-weight:600;
+    display:flex; align-items:center; justify-content:center; gap:10px;
   }
   .actions .principal{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
   .actions .danger{ color:var(--danger); background:transparent; }
-  .actions .discret{ background:transparent; border-color:transparent; color:var(--text-1); }
+  .menu button{ justify-content:flex-start; background:transparent; }
+  .menu .emo{ width:26px; text-align:center; font-size:19px; }
+  .note{ font-size:14px; color:var(--text-1); margin:0 0 14px; }
+
+  .themes{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:14px; }
+  .themes button{
+    border:1px solid var(--border); background:var(--surface-2); border-radius:12px;
+    padding:10px 4px; font-size:14px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .themes button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
 
   .liste-rayons{ list-style:none; margin:0 0 12px; padding:0; }
-  .liste-rayons li{
-    display:flex; align-items:center; gap:6px;
-    padding:6px 0; border-bottom:1px solid var(--border);
-  }
+  .liste-rayons li{ display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--border); }
   .liste-rayons li span{ flex:1; }
-  .liste-rayons button{
-    width:38px; height:38px; border-radius:10px;
-    border:1px solid var(--border); background:var(--surface-2);
-  }
+  .liste-rayons button{ width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); }
   .liste-rayons button:disabled{ opacity:.3; }
 
-  .note{ font-size:13px; color:var(--text-1); margin:4px 0 12px; }
-
+  /* ---------- Toast ---------- */
   .toast{
-    position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:30;
+    position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); z-index:30;
     transform:translateX(-50%) translateY(20px); opacity:0;
     background:var(--text-0); color:var(--bg);
-    padding:10px 16px; border-radius:99px; font-size:15px;
+    padding:10px 16px; border-radius:99px; font-size:15px; max-width:calc(100% - 32px);
     transition:opacity .2s, transform .2s; pointer-events:none;
-    display:flex; gap:12px; align-items:center;
+    display:flex; gap:14px; align-items:center;
   }
   .toast.visible{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
-  .toast button{ border:0; background:transparent; color:var(--accent); font-weight:700; padding:0; }
+  .toast button{ border:0; background:transparent; color:var(--accent); font-weight:700; padding:0; filter:brightness(1.2); }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ transition:none !important; animation:none !important; }
+  }
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.7-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-panier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
 </svg>
 
 <header>
   <div class="page">
     <div class="entete">
       <h1>Mes courses</h1>
-      <button class="bouton-icone" id="btnMasquer" title="Masquer les articles cochés" aria-label="Masquer les articles cochés">
-        <svg><use href="#i-eye"></use></svg>
-      </button>
-      <button class="bouton-icone" id="btnMenu" title="Menu" aria-label="Menu">
-        <svg><use href="#i-menu"></use></svg>
-      </button>
+      <button class="bouton-icone" id="btnTheme" aria-label="Thème"><svg class="ic"><use href="#i-auto"></use></svg></button>
+      <button class="bouton-icone" id="btnMenu" aria-label="Menu"><svg class="ic"><use href="#i-menu"></use></svg></button>
     </div>
-    <div class="progression">
-      <div class="progression-texte"><span id="txtProgression">0 / 0 dans le caddie</span><span id="txtReste"></span></div>
-      <div class="barre"><div id="barreProgression"></div></div>
+    <div class="onglets" role="tablist">
+      <button role="tab" id="ongletPreparer" data-mode="preparer"><svg class="ic"><use href="#i-liste"></use></svg>Préparer</button>
+      <button role="tab" id="ongletMagasin" data-mode="magasin"><svg class="ic"><use href="#i-panier"></use></svg>Au magasin <span class="compte" id="compteMagasin">0</span></button>
+    </div>
+    <div class="resume">
+      <div class="resume-texte"><span id="txtResume"></span><span id="txtResume2"></span></div>
+      <div class="barre" id="barre"><div id="barreProgression"></div></div>
     </div>
   </div>
 </header>
 
 <main class="page">
   <form class="ajout" id="formAjout" autocomplete="off">
-    <input id="champAjout" placeholder="Nouvel article…" enterkeyhint="done" aria-label="Nom de l'article">
-    <select id="choixRayonAjout" aria-label="Rayon"></select>
-    <button class="bouton-plein" type="submit" aria-label="Ajouter"><svg width="20" height="20"><use href="#i-plus"></use></svg></button>
+    <input id="champAjout" placeholder="Chercher, ajouter" enterkeyhint="done" aria-label="Chercher ou ajouter un article">
+    <select id="choixRayonAjout" aria-label="Rayon du nouvel article"></select>
+    <button class="bouton-plein" type="submit" aria-label="Ajouter"><svg class="ic"><use href="#i-plus"></use></svg></button>
   </form>
-
+  <div class="outils" id="outils"></div>
   <div id="liste"></div>
 </main>
 
-<div class="barre-bas">
-  <div class="page">
-    <button id="btnNouvelle" class="principal">Nouvelle course</button>
-  </div>
-</div>
+<div class="barre-bas"><div class="page" id="barreBas"></div></div>
 
-<div class="voile" id="voile"><div class="feuille" id="feuille"></div></div>
-<div class="toast" id="toast"><span id="toastTexte"></span><button id="toastAnnuler">Annuler</button></div>
+<dialog id="fenetre"><div class="fenetre" id="fenetreContenu"></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toastTexte"></span><button id="toastAnnuler">Annuler</button></div>
 
 <script>
 (() => {
@@ -308,6 +410,12 @@
     "Fruits & légumes", "Boulangerie", "Crèmerie & frais", "Viande & poisson",
     "Épicerie", "Surgelés", "Boissons", "Hygiène & beauté", "Maison & entretien", "Autre"
   ];
+
+  const EMOJIS = {
+    "Fruits & légumes": "🥕", "Boulangerie": "🥖", "Crèmerie & frais": "🧀",
+    "Viande & poisson": "🥩", "Épicerie": "🥫", "Surgelés": "🧊", "Boissons": "🧃",
+    "Hygiène & beauté": "🧴", "Maison & entretien": "🧽", "Autre": "🛍️"
+  };
 
   const EXEMPLES = [
     ["Bananes", "Fruits & légumes"], ["Pommes", "Fruits & légumes"], ["Tomates", "Fruits & légumes"],
@@ -323,292 +431,565 @@
     ["Liquide vaisselle", "Maison & entretien"], ["Sacs poubelle", "Maison & entretien"]
   ];
 
+  const THEMES = { auto: "Automatique", clair: "Clair", sombre: "Sombre" };
+  const ICONES_THEME = { auto: "#i-auto", clair: "#i-soleil", sombre: "#i-lune" };
+
   // ---------- État ----------
-  // article : { id, nom, rayon, quantite, coche, ignore }
-  //   coche  : déjà mis dans le caddie
-  //   ignore : « pas besoin cette fois » (revient à la prochaine course)
+  // article : { id, nom, rayon, quantite, aAcheter, pris }
+  //   aAcheter : choisi pour cette course (onglet « Préparer »)
+  //   pris     : déjà dans le caddie (onglet « Au magasin »)
   let etat = charger();
   let dernierEtat = null; // pour « Annuler »
+
+  function etatVide() {
+    return {
+      version: 2, articles: [], rayons: [...RAYONS_PAR_DEFAUT],
+      mode: "preparer", fermes: { preparer: [], magasin: [] }, theme: "auto"
+    };
+  }
+
+  // Accepte aussi l'ancien format (coche / ignore) et les sauvegardes collées
+  function lireDonnees(d) {
+    if (!d || !Array.isArray(d.articles) || !Array.isArray(d.rayons)) return null;
+    const e = etatVide();
+    e.rayons = d.rayons.map(String).filter(Boolean);
+    if (!e.rayons.length) e.rayons = [...RAYONS_PAR_DEFAUT];
+    e.articles = d.articles.map((a) => ({
+      id: a.id ? String(a.id) : nouvelId(),
+      nom: String(a.nom || "").trim() || "?",
+      rayon: String(a.rayon || "Autre"),
+      quantite: String(a.quantite || ""),
+      aAcheter: "aAcheter" in a ? !!a.aAcheter : !a.ignore,
+      pris: "pris" in a ? !!a.pris : !!a.coche
+    }));
+    if (d.version === 2) {
+      if (d.mode === "magasin") e.mode = "magasin";
+      if (d.fermes) {
+        e.fermes.preparer = Array.isArray(d.fermes.preparer) ? d.fermes.preparer.map(String) : [];
+        e.fermes.magasin = Array.isArray(d.fermes.magasin) ? d.fermes.magasin.map(String) : [];
+      }
+      if (d.theme in THEMES) e.theme = d.theme;
+    } else if (e.articles.some((a) => a.pris && a.aAcheter)) {
+      e.mode = "magasin"; // une course était en cours avec l'ancienne version
+    }
+    return e;
+  }
 
   function charger() {
     try {
       const brut = localStorage.getItem(CLE);
-      if (brut) {
-        const donnees = JSON.parse(brut);
-        if (Array.isArray(donnees.articles) && Array.isArray(donnees.rayons)) {
-          return { masquerCoches: false, ...donnees };
-        }
-      }
+      if (brut) return lireDonnees(JSON.parse(brut)) || etatVide();
     } catch (e) { /* stockage indisponible : on repart de zéro */ }
-    return { articles: [], rayons: [...RAYONS_PAR_DEFAUT], masquerCoches: false };
+    return etatVide();
   }
 
   function sauver() {
     try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {}
   }
 
-  function memoriserPourAnnuler() {
-    dernierEtat = JSON.stringify(etat);
-  }
+  function memoriserPourAnnuler() { dernierEtat = JSON.stringify(etat); }
 
-  function nouvelId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
+  function nouvelId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   function normaliser(texte) {
     return texte.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
-  // ---------- Éléments ----------
-  const $ = (id) => document.getElementById(id);
-  const liste = $("liste");
-  const voile = $("voile");
-  const feuille = $("feuille");
-
   function echapper(texte) {
     return String(texte).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   }
 
+  function pluriel(n, mot) { return `${n} ${mot}${n > 1 ? "s" : ""}`; }
+
+  const emoji = (rayon) => EMOJIS[rayon] || "🏷️";
+  const trier = (x, y) => x.nom.localeCompare(y.nom, "fr");
+  const article = (id) => etat.articles.find((a) => a.id === id);
+  const aAcheter = () => etat.articles.filter((a) => a.aAcheter);
+
+  function rayonsOrdonnes() {
+    const rayons = [...etat.rayons];
+    for (const a of etat.articles) if (!rayons.includes(a.rayon)) rayons.push(a.rayon);
+    return rayons;
+  }
+
   function optionsRayons(selection) {
     return etat.rayons.map((r) =>
-      `<option value="${echapper(r)}"${r === selection ? " selected" : ""}>${echapper(r)}</option>`
+      `<option value="${echapper(r)}"${r === selection ? " selected" : ""}>${echapper(emoji(r))} ${echapper(r)}</option>`
     ).join("");
   }
 
+  // ---------- Éléments ----------
+  const $ = (id) => document.getElementById(id);
+  const liste = $("liste");
+  const champ = $("champAjout");
+  const fenetre = $("fenetre");
+  const fenetreContenu = $("fenetreContenu");
+
+  // ---------- Thème ----------
+  const sombreSysteme = matchMedia("(prefers-color-scheme: dark)");
+  function appliquerTheme() {
+    const racine = document.documentElement;
+    if (etat.theme === "clair") racine.dataset.theme = "light";
+    else if (etat.theme === "sombre") racine.dataset.theme = "dark";
+    else delete racine.dataset.theme;
+    $("metaTheme").content = getComputedStyle(racine).getPropertyValue("--bg").trim();
+    const btn = $("btnTheme");
+    btn.querySelector("use").setAttribute("href", ICONES_THEME[etat.theme]);
+    btn.title = `Thème : ${THEMES[etat.theme]}`;
+    btn.setAttribute("aria-label", btn.title);
+  }
+  sombreSysteme.addEventListener("change", appliquerTheme);
+  function choisirTheme(theme) {
+    etat.theme = theme;
+    sauver();
+    appliquerTheme();
+  }
+  $("btnTheme").onclick = () => {
+    const ordre = ["auto", "clair", "sombre"];
+    choisirTheme(ordre[(ordre.indexOf(etat.theme) + 1) % ordre.length]);
+    montrerToast(`Thème : ${THEMES[etat.theme]}`);
+  };
+
   // ---------- Affichage ----------
   function afficher() {
+    const mode = etat.mode;
+    const enMagasin = mode === "magasin";
+
+    $("ongletPreparer").setAttribute("aria-selected", String(!enMagasin));
+    $("ongletMagasin").setAttribute("aria-selected", String(enMagasin));
+
     const choix = $("choixRayonAjout");
-    const rayonChoisi = choix.value || etat.rayons[0];
-    choix.innerHTML = optionsRayons(etat.rayons.includes(rayonChoisi) ? rayonChoisi : etat.rayons[0]);
+    const rayonChoisi = etat.rayons.includes(choix.value) ? choix.value : etat.rayons[0];
+    choix.innerHTML = optionsRayons(rayonChoisi);
 
-    const actifs = etat.articles.filter((a) => !a.ignore);
-    const nbCoches = actifs.filter((a) => a.coche).length;
-    const total = actifs.length;
-    $("txtProgression").textContent = `${nbCoches} / ${total} dans le caddie`;
-    $("txtReste").textContent = total && nbCoches === total ? "Tout est pris ✓" : total ? `${total - nbCoches} restant${total - nbCoches > 1 ? "s" : ""}` : "";
-    $("barreProgression").style.width = total ? `${(nbCoches / total) * 100}%` : "0";
-
-    const btnMasquer = $("btnMasquer");
-    btnMasquer.querySelector("use").setAttribute("href", etat.masquerCoches ? "#i-eye-off" : "#i-eye");
-    btnMasquer.title = etat.masquerCoches ? "Afficher les articles cochés" : "Masquer les articles cochés";
-    btnMasquer.setAttribute("aria-label", btnMasquer.title);
+    afficherCompteurs();
+    afficherBarreBas();
 
     if (etat.articles.length === 0) {
       liste.innerHTML = `
-        <div class="vide">
-          <p>Ta liste est vide.<br>Ajoute tes articles habituels au-dessus,<br>ils resteront là pour les prochaines courses.</p>
-          <button class="bouton-plein" id="btnExemples">Partir d'une liste d'exemple</button>
+        <div class="message">
+          <span class="gros">🧺</span>
+          <p>Ta liste est vide.<br>Ajoute tes articles habituels au-dessus :<br>ils resteront là pour les prochaines courses.</p>
+          <p><button class="bouton-plein" data-action="exemples">Partir d'une liste d'exemple</button></p>
         </div>`;
-      $("btnExemples").onclick = chargerExemples;
+      afficherOutils();
       return;
     }
 
-    let html = "";
-    // Rayons dans l'ordre choisi, puis rayons inconnus éventuels
-    const rayons = [...etat.rayons];
-    for (const a of etat.articles) if (!rayons.includes(a.rayon)) rayons.push(a.rayon);
+    const filtre = normaliser(champ.value);
+    const visibles = etat.articles.filter((a) =>
+      (!enMagasin || a.aAcheter) && (!filtre || normaliser(a.nom).includes(filtre))
+    );
 
-    for (const rayon of rayons) {
-      let articles = actifs.filter((a) => a.rayon === rayon);
+    let html = "";
+
+    if (enMagasin && !filtre) {
+      const choisis = aAcheter();
+      if (!choisis.length) {
+        html += `
+          <div class="message">
+            <span class="gros">🗒️</span>
+            <p>Rien à acheter pour l'instant.<br>Choisis d'abord ce qu'il te faut.</p>
+            <p><button class="bouton-plein" data-action="aller-preparer">Préparer la liste</button></p>
+          </div>`;
+      } else if (choisis.every((a) => a.pris)) {
+        html += `
+          <div class="message bravo">
+            <span class="gros">🎉</span>
+            <p><strong>Tout est dans le caddie !</strong></p>
+            <p><button class="bouton-plein" data-action="terminer">Terminer les courses</button></p>
+          </div>`;
+      }
+    }
+
+    for (const rayon of rayonsOrdonnes()) {
+      const articles = visibles.filter((a) => a.rayon === rayon);
       if (!articles.length) continue;
-      const restants = articles.filter((a) => !a.coche).length;
-      if (etat.masquerCoches) articles = articles.filter((a) => !a.coche);
-      if (!articles.length) continue;
-      // Non cochés d'abord, puis cochés, chacun par ordre alphabétique
-      articles.sort((x, y) => (x.coche - y.coche) || x.nom.localeCompare(y.nom, "fr"));
+      if (enMagasin) articles.sort((x, y) => (x.pris - y.pris) || trier(x, y));
+      else articles.sort(trier);
+      const fini = enMagasin && articles.every((a) => a.pris);
+      // Une recherche ouvre toutes les fenêtres pour montrer les résultats
+      const ferme = !filtre && etat.fermes[mode].includes(rayon);
       html += `
-        <section class="rayon">
-          <h2>${echapper(rayon)}<span>${restants ? restants : "✓"}</span></h2>
-          <div class="carte">${articles.map(ligneArticle).join("")}</div>
+        <section class="rayon${ferme ? " ferme" : ""}${fini ? " fini" : ""}" data-rayon="${echapper(rayon)}">
+          <button class="rayon-tete" data-action="basculer-rayon" aria-expanded="${!ferme}">
+            <span class="rayon-emo">${emoji(rayon)}</span>
+            <span class="rayon-nom">${echapper(rayon)}</span>
+            <span class="pastille">${textePastille(rayon)}</span>
+            <svg class="ic chevron"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="corps"><div><div class="lignes">
+            ${articles.map(enMagasin ? ligneMagasin : lignePreparer).join("")}
+          </div></div></div>
         </section>`;
     }
 
-    if (etat.masquerCoches && nbCoches === total && total) {
-      html = `<div class="vide"><p>Tout est dans le caddie 🎉</p></div>` + html;
-    }
-
-    const ignores = etat.articles.filter((a) => a.ignore)
-      .sort((x, y) => x.nom.localeCompare(y.nom, "fr"));
-    if (ignores.length) {
+    if (filtre && !visibles.length) {
       html += `
-        <details class="section-repliable">
-          <summary>Pas besoin cette fois (${ignores.length})</summary>
-          <div class="carte">${ignores.map(ligneArticle).join("")}</div>
-        </details>`;
+        <div class="message">
+          <p>Aucun article « ${echapper(champ.value.trim())} ».</p>
+          <p><button class="bouton-plein" data-action="ajouter">Ajouter « ${echapper(champ.value.trim())} »</button></p>
+        </div>`;
     }
 
     liste.innerHTML = html;
+    afficherOutils();
   }
 
-  function ligneArticle(a) {
-    const classes = ["article", a.coche ? "coche" : "", a.ignore ? "ignore" : ""].join(" ");
-    const caseACocher = a.ignore
-      ? `<button class="bouton-plein" data-reprendre="${a.id}" style="padding:4px 10px;font-size:14px">Remettre</button>`
-      : `<input type="checkbox" data-id="${a.id}"${a.coche ? " checked" : ""}>`;
+  function textePastille(rayon) {
+    const articles = etat.articles.filter((a) => a.rayon === rayon);
+    if (etat.mode === "magasin") {
+      const restants = articles.filter((a) => a.aAcheter && !a.pris).length;
+      return restants || "✓";
+    }
+    return `${articles.filter((a) => a.aAcheter).length}/${articles.length}`;
+  }
+
+  function afficherCompteurs() {
+    const choisis = aAcheter();
+    const nbPris = choisis.filter((a) => a.pris).length;
+    $("compteMagasin").textContent = choisis.length;
+
+    if (etat.mode === "magasin") {
+      $("txtResume").textContent = `${nbPris} / ${choisis.length} dans le caddie`;
+      const reste = choisis.length - nbPris;
+      $("txtResume2").textContent = choisis.length ? (reste ? pluriel(reste, "restant") : "Tout est pris ✓") : "";
+      $("barre").hidden = false;
+      $("barreProgression").style.width = choisis.length ? `${(nbPris / choisis.length) * 100}%` : "0";
+    } else {
+      $("txtResume").textContent = etat.articles.length
+        ? `${choisis.length} sur ${etat.articles.length} à acheter`
+        : "Ajoute tes articles habituels";
+      $("txtResume2").textContent = etat.articles.length ? "Touche pour choisir" : "";
+      $("barre").hidden = true;
+    }
+
+    for (const section of document.querySelectorAll(".rayon")) {
+      section.querySelector(".pastille").textContent = textePastille(section.dataset.rayon);
+    }
+  }
+
+  function afficherOutils() {
+    const outils = $("outils");
+    if (!etat.articles.length) { outils.innerHTML = ""; return; }
+    outils.innerHTML = (etat.mode === "preparer"
+      ? `<button class="puce" data-action="tout-choisir">Tout choisir</button>
+         <button class="puce" data-action="rien-choisir">Aucun</button>`
+      : "") +
+      `<span class="espace"></span>
+       ${document.querySelector(".rayon:not(.ferme)") || !document.querySelector(".rayon")
+         ? `<button class="puce" data-action="tout-replier">Tout replier</button>`
+         : `<button class="puce" data-action="tout-deplier">Tout déplier</button>`}`;
+  }
+
+  function afficherBarreBas() {
+    const nb = aAcheter().length;
+    if (etat.mode === "preparer") {
+      $("barreBas").innerHTML = `
+        <button class="principal" data-action="aller-magasin"${nb ? "" : " disabled"}>
+          <svg class="ic"><use href="#i-panier"></use></svg>
+          ${nb ? `C'est parti · ${pluriel(nb, "article")}` : "Choisis tes articles"}
+        </button>`;
+    } else {
+      $("barreBas").innerHTML = `
+        <button data-action="aller-preparer" aria-label="Revenir à Préparer"><svg class="ic"><use href="#i-retour"></use></svg>Préparer</button>
+        <button class="principal" data-action="terminer"${nb ? "" : " disabled"}>Terminer les courses</button>`;
+    }
+  }
+
+  function lignePreparer(a) {
     return `
-      <div class="${classes}">
-        <label>
-          ${caseACocher}
+      <div class="article${a.aAcheter ? " choisi" : ""}" data-id="${a.id}">
+        <button class="article-main" data-action="choisir" aria-pressed="${a.aAcheter}">
+          <span class="choix"><svg><use href="#i-check"></use></svg></span>
           <span class="nom">${echapper(a.nom)}</span>
           ${a.quantite ? `<span class="quantite">${echapper(a.quantite)}</span>` : ""}
-        </label>
-        <button class="plus" data-menu="${a.id}" aria-label="Options pour ${echapper(a.nom)}"><svg><use href="#i-dots"></use></svg></button>
+        </button>
+        <button class="plus" data-action="menu-article" aria-label="Modifier ${echapper(a.nom)}"><svg class="ic"><use href="#i-dots"></use></svg></button>
       </div>`;
   }
 
-  // ---------- Actions sur la liste ----------
-  liste.addEventListener("change", (e) => {
-    const id = e.target.dataset.id;
-    if (!id) return;
-    const article = etat.articles.find((a) => a.id === id);
-    if (!article) return;
-    article.coche = e.target.checked;
-    if (article.coche && navigator.vibrate) navigator.vibrate(12);
+  function ligneMagasin(a) {
+    return `
+      <div class="article${a.pris ? " pris" : ""}" data-id="${a.id}">
+        <label class="article-main">
+          <input type="checkbox" data-action="prendre"${a.pris ? " checked" : ""}>
+          <span class="nom">${echapper(a.nom)}</span>
+          ${a.quantite ? `<span class="quantite">${echapper(a.quantite)}</span>` : ""}
+        </label>
+        <button class="plus" data-action="menu-article" aria-label="Options pour ${echapper(a.nom)}"><svg class="ic"><use href="#i-dots"></use></svg></button>
+      </div>`;
+  }
+
+  // ---------- Fenêtres repliables ----------
+  function basculerRayon(section, fermer) {
+    const rayon = section.dataset.rayon;
+    const fermes = etat.fermes[etat.mode];
+    const doitFermer = fermer ?? !section.classList.contains("ferme");
+    const i = fermes.indexOf(rayon);
+    if (doitFermer && i < 0) fermes.push(rayon);
+    if (!doitFermer && i >= 0) fermes.splice(i, 1);
+    section.classList.toggle("ferme", doitFermer);
+    section.querySelector(".rayon-tete").setAttribute("aria-expanded", String(!doitFermer));
     sauver();
-    // Petit délai pour voir la case se cocher avant que l'article ne descende
-    setTimeout(afficher, 180);
+    afficherOutils();
+  }
+
+  function ouvrirRayon(rayon) {
+    for (const mode of ["preparer", "magasin"]) {
+      etat.fermes[mode] = etat.fermes[mode].filter((r) => r !== rayon);
+    }
+  }
+
+  // ---------- Actions ----------
+  function changerMode(mode) {
+    if (etat.mode === mode) return;
+    etat.mode = mode;
+    champ.value = "";
+    sauver();
+    afficher();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll(".onglets button").forEach((b) => {
+    b.onclick = () => changerMode(b.dataset.mode);
   });
 
-  liste.addEventListener("click", (e) => {
-    const boutonMenu = e.target.closest("[data-menu]");
-    if (boutonMenu) { ouvrirMenuArticle(boutonMenu.dataset.menu); return; }
-    const reprendre = e.target.closest("[data-reprendre]");
-    if (reprendre) {
-      e.preventDefault();
-      const article = etat.articles.find((a) => a.id === reprendre.dataset.reprendre);
-      if (article) { article.ignore = false; article.coche = false; sauver(); afficher(); }
+  document.addEventListener("click", (e) => {
+    const cible = e.target.closest("[data-action]");
+    if (!cible || cible.dataset.action === "prendre") return;
+    const ligne = cible.closest(".article");
+    const a = ligne && article(ligne.dataset.id);
+
+    switch (cible.dataset.action) {
+      case "basculer-rayon":
+        basculerRayon(cible.closest(".rayon"));
+        break;
+      case "choisir":
+        if (!a) return;
+        a.aAcheter = !a.aAcheter;
+        if (!a.aAcheter) a.pris = false;
+        ligne.classList.toggle("choisi", a.aAcheter);
+        cible.setAttribute("aria-pressed", String(a.aAcheter));
+        if (a.aAcheter && navigator.vibrate) navigator.vibrate(8);
+        sauver();
+        afficherCompteurs();
+        afficherBarreBas();
+        break;
+      case "menu-article":
+        if (a) ouvrirMenuArticle(a.id);
+        break;
+      case "tout-choisir":
+      case "rien-choisir": {
+        memoriserPourAnnuler();
+        const tous = cible.dataset.action === "tout-choisir";
+        for (const x of etat.articles) { x.aAcheter = tous; if (!tous) x.pris = false; }
+        sauver(); afficher();
+        montrerToast(tous ? "Tout est choisi" : "Plus rien de choisi", true);
+        break;
+      }
+      case "tout-replier":
+      case "tout-deplier": {
+        const fermer = cible.dataset.action === "tout-replier";
+        document.querySelectorAll(".rayon").forEach((s) => basculerRayon(s, fermer));
+        break;
+      }
+      case "aller-magasin": changerMode("magasin"); break;
+      case "aller-preparer": changerMode("preparer"); break;
+      case "terminer": demanderTerminer(); break;
+      case "exemples": chargerExemples(); break;
+      case "ajouter": ajouter(); break;
     }
   });
+
+  liste.addEventListener("change", (e) => {
+    if (e.target.dataset.action !== "prendre") return;
+    const ligne = e.target.closest(".article");
+    const a = article(ligne.dataset.id);
+    if (!a) return;
+    a.pris = e.target.checked;
+    ligne.classList.toggle("pris", a.pris);
+    if (a.pris && navigator.vibrate) navigator.vibrate(12);
+    sauver();
+    afficherCompteurs();
+
+    const section = ligne.closest(".rayon");
+    const rayonFini = etat.articles.every((x) => x.rayon !== a.rayon || !x.aAcheter || x.pris);
+    section.classList.toggle("fini", rayonFini);
+    if (rayonFini) {
+      // Le rayon est terminé : sa fenêtre se referme toute seule
+      setTimeout(() => {
+        basculerRayon(section, true);
+        setTimeout(afficher, 320);
+      }, 350);
+    } else {
+      // Petit délai pour voir la case se cocher avant que l'article ne descende
+      setTimeout(afficher, 220);
+    }
+  });
+
+  champ.addEventListener("input", afficher);
 
   $("formAjout").addEventListener("submit", (e) => {
     e.preventDefault();
-    const champ = $("champAjout");
+    ajouter();
+  });
+
+  function ajouter() {
     const nom = champ.value.trim();
-    if (!nom) return;
-    const rayon = $("choixRayonAjout").value || "Autre";
+    if (!nom) { champ.focus(); return; }
     const existant = etat.articles.find((a) => normaliser(a.nom) === normaliser(nom));
+    let cible;
     if (existant) {
-      // Déjà dans la liste habituelle : on le remet simplement « à prendre »
-      existant.coche = false;
-      existant.ignore = false;
-      montrerToast(`« ${existant.nom} » est déjà dans ta liste`);
+      cible = existant;
+      montrerToast(existant.aAcheter && !existant.pris
+        ? `« ${existant.nom} » est déjà sur la liste`
+        : `« ${existant.nom} » remis sur la liste`);
     } else {
-      etat.articles.push({ id: nouvelId(), nom, rayon, quantite: "", coche: false, ignore: false });
+      cible = { id: nouvelId(), nom, rayon: $("choixRayonAjout").value || "Autre", quantite: "", aAcheter: true, pris: false };
+      etat.articles.push(cible);
+      montrerToast(`« ${nom} » ajouté`);
     }
+    cible.aAcheter = true;
+    cible.pris = false;
+    ouvrirRayon(cible.rayon);
     champ.value = "";
     sauver();
     afficher();
     champ.focus();
-  });
-
-  $("btnMasquer").onclick = () => {
-    etat.masquerCoches = !etat.masquerCoches;
-    sauver();
-    afficher();
-  };
-
-  $("btnNouvelle").onclick = () => {
-    ouvrirFeuille(`
-      <h3>Nouvelle course ?</h3>
-      <p class="note">Toutes les cases sont décochées et les articles « pas besoin cette fois » reviennent dans la liste. Tes articles habituels sont conservés.</p>
-      <div class="actions">
-        <button class="principal" id="okNouvelle">Tout décocher</button>
-        <button class="discret" data-fermer>Annuler</button>
-      </div>`);
-    $("okNouvelle").onclick = () => {
-      memoriserPourAnnuler();
-      for (const a of etat.articles) { a.coche = false; a.ignore = false; }
-      sauver();
-      fermerFeuille();
-      afficher();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      montrerToast("Nouvelle course prête", true);
-    };
-  };
+  }
 
   function chargerExemples() {
     for (const [nom, rayon] of EXEMPLES) {
-      etat.articles.push({ id: nouvelId(), nom, rayon, quantite: "", coche: false, ignore: false });
+      etat.articles.push({ id: nouvelId(), nom, rayon, quantite: "", aAcheter: false, pris: false });
     }
     sauver();
     afficher();
-    montrerToast("Exemples ajoutés — supprime ce qui ne te sert pas");
+    montrerToast("Exemples ajoutés : touche ceux qu'il te faut");
   }
 
-  // ---------- Menu d'un article ----------
+  function demanderTerminer() {
+    const restants = aAcheter().filter((a) => !a.pris);
+    ouvrirFenetre("Terminer les courses ?", `
+      <p class="note">${restants.length
+        ? `Il reste ${pluriel(restants.length, "article")} non pris : ${restants.slice(0, 5).map((a) => echapper(a.nom)).join(", ")}${restants.length > 5 ? "…" : ""}.`
+        : "Bravo, tout est dans le caddie."}
+        Les cases seront décochées. Ta sélection reste prête pour la prochaine fois.</p>
+      <div class="actions">
+        <button class="principal" id="okTerminer">Terminer</button>
+        ${restants.length ? `<button id="okGarder">Terminer, et ne garder que ce qui manque</button>` : ""}
+        <button data-fermer>Continuer les courses</button>
+      </div>`);
+    const terminer = (garderManquants) => {
+      memoriserPourAnnuler();
+      for (const a of etat.articles) {
+        if (garderManquants) a.aAcheter = a.aAcheter && !a.pris;
+        a.pris = false;
+      }
+      etat.fermes.magasin = [];
+      etat.mode = "preparer";
+      sauver(); fermerFenetre(); afficher();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      montrerToast("Courses terminées 👍", true);
+    };
+    $("okTerminer").onclick = () => terminer(false);
+    if (restants.length) $("okGarder").onclick = () => terminer(true);
+  }
+
+  // ---------- Fenêtre d'un article ----------
   function ouvrirMenuArticle(id) {
-    const article = etat.articles.find((a) => a.id === id);
-    if (!article) return;
-    ouvrirFeuille(`
-      <h3>Modifier l'article</h3>
-      <label class="champ"><span>Nom</span><input id="editNom" value="${echapper(article.nom)}"></label>
-      <label class="champ"><span>Quantité (facultatif)</span><input id="editQuantite" value="${echapper(article.quantite || "")}" placeholder="ex. 2, 1 kg, x6…"></label>
-      <label class="champ"><span>Rayon</span><select id="editRayon">${optionsRayons(article.rayon)}</select></label>
+    const a = article(id);
+    if (!a) return;
+    ouvrirFenetre("Modifier l'article", `
+      <label class="champ"><span>Nom</span><input id="editNom" value="${echapper(a.nom)}"></label>
+      <label class="champ"><span>Quantité (facultatif)</span>
+        <input id="editQuantite" value="${echapper(a.quantite || "")}" placeholder="ex. 2, 1 kg, x6…">
+        <div class="quantites">${["x2", "x3", "x6", "500 g", "1 kg"].map((q) => `<button type="button" data-quantite="${q}">${q}</button>`).join("")}</div>
+      </label>
+      <label class="champ"><span>Rayon</span><select id="editRayon">${optionsRayons(a.rayon)}</select></label>
       <div class="actions">
         <button class="principal" id="okEdit">Enregistrer</button>
-        ${article.ignore ? "" : `<button id="okIgnorer">Pas besoin cette fois</button>`}
-        <button class="danger" id="okSupprimer">Supprimer de mes articles habituels</button>
-        <button class="discret" data-fermer>Fermer</button>
+        ${etat.mode === "magasin" && a.aAcheter ? `<button id="okRetirer">Pas besoin cette fois</button>` : ""}
+        <button class="danger" id="okSupprimer">Supprimer de mes articles</button>
       </div>`);
 
+    fenetreContenu.querySelector(".quantites").onclick = (e) => {
+      const q = e.target.dataset.quantite;
+      if (q) $("editQuantite").value = q;
+    };
     $("okEdit").onclick = () => {
       const nom = $("editNom").value.trim();
       if (!nom) { $("editNom").focus(); return; }
-      article.nom = nom;
-      article.quantite = $("editQuantite").value.trim();
-      article.rayon = $("editRayon").value;
-      sauver(); fermerFeuille(); afficher();
+      a.nom = nom;
+      a.quantite = $("editQuantite").value.trim();
+      if (a.rayon !== $("editRayon").value) { a.rayon = $("editRayon").value; ouvrirRayon(a.rayon); }
+      sauver(); fermerFenetre(); afficher();
     };
-    const ignorer = $("okIgnorer");
-    if (ignorer) ignorer.onclick = () => {
+    const retirer = $("okRetirer");
+    if (retirer) retirer.onclick = () => {
       memoriserPourAnnuler();
-      article.ignore = true; article.coche = false;
-      sauver(); fermerFeuille(); afficher();
-      montrerToast(`« ${article.nom} » mis de côté`, true);
+      a.aAcheter = false; a.pris = false;
+      sauver(); fermerFenetre(); afficher();
+      montrerToast(`« ${a.nom} » retiré de cette course`, true);
     };
     $("okSupprimer").onclick = () => {
       memoriserPourAnnuler();
-      etat.articles = etat.articles.filter((a) => a.id !== id);
-      sauver(); fermerFeuille(); afficher();
-      montrerToast(`« ${article.nom} » supprimé`, true);
+      etat.articles = etat.articles.filter((x) => x.id !== id);
+      sauver(); fermerFenetre(); afficher();
+      montrerToast(`« ${a.nom} » supprimé`, true);
     };
   }
 
   // ---------- Menu général ----------
   $("btnMenu").onclick = () => {
-    ouvrirFeuille(`
-      <h3>Menu</h3>
-      <div class="actions">
-        <button id="mPartager">Partager ce qu'il reste à acheter</button>
-        <button id="mRayons">Ordre des rayons</button>
-        <button id="mSauvegarde">Sauvegarder / restaurer ma liste</button>
-        <button class="danger" id="mVider">Effacer toute la liste</button>
-        <button class="discret" data-fermer>Fermer</button>
+    ouvrirFenetre("Menu", `
+      <div class="themes" id="choixTheme">
+        ${Object.entries(THEMES).map(([cle, nom]) => `
+          <button data-theme="${cle}" aria-pressed="${etat.theme === cle}">
+            <svg class="ic"><use href="${ICONES_THEME[cle]}"></use></svg>${nom}
+          </button>`).join("")}
+      </div>
+      <div class="actions menu">
+        <button id="mPartager"><span class="emo">📤</span>Partager ce qu'il reste à acheter</button>
+        <button id="mRayons"><span class="emo">🗂️</span>Ordre des rayons</button>
+        <button id="mSauvegarde"><span class="emo">💾</span>Sauvegarder / restaurer ma liste</button>
+        <button class="danger" id="mVider"><span class="emo">🗑️</span>Effacer tous mes articles</button>
       </div>`);
+    $("choixTheme").onclick = (e) => {
+      const b = e.target.closest("[data-theme]");
+      if (!b) return;
+      choisirTheme(b.dataset.theme);
+      $("choixTheme").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    };
     $("mPartager").onclick = partager;
     $("mRayons").onclick = ouvrirRayons;
     $("mSauvegarde").onclick = ouvrirSauvegarde;
     $("mVider").onclick = () => {
-      if (!confirm("Effacer tous tes articles habituels ?")) return;
-      memoriserPourAnnuler();
-      etat.articles = [];
-      sauver(); fermerFeuille(); afficher();
-      montrerToast("Liste effacée", true);
+      ouvrirFenetre("Tout effacer ?", `
+        <p class="note">Tous tes articles habituels seront supprimés. Tu pourras annuler juste après.</p>
+        <div class="actions">
+          <button class="principal" style="background:var(--danger);border-color:var(--danger)" id="okVider">Effacer</button>
+          <button data-fermer>Garder ma liste</button>
+        </div>`);
+      $("okVider").onclick = () => {
+        memoriserPourAnnuler();
+        etat.articles = [];
+        sauver(); fermerFenetre(); afficher();
+        montrerToast("Liste effacée", true);
+      };
     };
   };
 
   async function partager() {
-    const aAcheter = etat.articles.filter((a) => !a.coche && !a.ignore);
-    if (!aAcheter.length) { montrerToast("Rien à acheter !"); return; }
+    const restants = aAcheter().filter((a) => !a.pris);
+    if (!restants.length) { montrerToast("Rien à acheter !"); return; }
     let texte = "🛒 Courses\n";
-    for (const rayon of etat.rayons) {
-      const dansRayon = aAcheter.filter((a) => a.rayon === rayon);
+    for (const rayon of rayonsOrdonnes()) {
+      const dansRayon = restants.filter((a) => a.rayon === rayon).sort(trier);
       if (!dansRayon.length) continue;
-      texte += `\n${rayon}\n`;
+      texte += `\n${emoji(rayon)} ${rayon}\n`;
       for (const a of dansRayon) texte += `☐ ${a.nom}${a.quantite ? ` (${a.quantite})` : ""}\n`;
     }
-    const autres = aAcheter.filter((a) => !etat.rayons.includes(a.rayon));
-    for (const a of autres) texte += `☐ ${a.nom}${a.quantite ? ` (${a.quantite})` : ""}\n`;
     try {
       if (navigator.share) {
         await navigator.share({ title: "Courses", text: texte });
@@ -616,7 +997,7 @@
         await navigator.clipboard.writeText(texte);
         montrerToast("Liste copiée");
       }
-      fermerFeuille();
+      fermerFenetre();
     } catch (e) {
       if (e && e.name !== "AbortError") montrerToast("Partage impossible");
     }
@@ -624,13 +1005,12 @@
 
   function ouvrirRayons() {
     const dessiner = () => {
-      ouvrirFeuille(`
-        <h3>Ordre des rayons</h3>
+      ouvrirFenetre("Ordre des rayons", `
         <p class="note">Range-les dans l'ordre où tu les traverses au magasin.</p>
         <ul class="liste-rayons">
           ${etat.rayons.map((r, i) => `
             <li>
-              <span>${echapper(r)}</span>
+              <span>${emoji(r)} ${echapper(r)}</span>
               <button data-haut="${i}" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
               <button data-bas="${i}" ${i === etat.rayons.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
               <button data-suppr="${i}" aria-label="Supprimer le rayon">✕</button>
@@ -638,11 +1018,11 @@
         </ul>
         <form class="ajout" id="formRayon">
           <input id="nouveauRayon" placeholder="Nouveau rayon…">
-          <button class="bouton-plein" type="submit" aria-label="Ajouter le rayon"><svg width="20" height="20"><use href="#i-plus"></use></svg></button>
+          <button class="bouton-plein" type="submit" aria-label="Ajouter le rayon"><svg class="ic"><use href="#i-plus"></use></svg></button>
         </form>
         <div class="actions"><button class="principal" data-fermer>Terminé</button></div>`);
 
-      feuille.querySelector(".liste-rayons").onclick = (e) => {
+      fenetreContenu.querySelector(".liste-rayons").onclick = (e) => {
         const b = e.target.closest("button");
         if (!b) return;
         const r = etat.rayons;
@@ -653,7 +1033,7 @@
           if (r.length <= 1) return;
           const nom = r[i];
           const nb = etat.articles.filter((a) => a.rayon === nom).length;
-          if (nb && !confirm(`${nb} article${nb > 1 ? "s" : ""} de « ${nom} » ira dans « Autre ». Continuer ?`)) return;
+          if (nb && !confirm(`${pluriel(nb, "article")} de « ${nom} » ira dans « Autre ». Continuer ?`)) return;
           r.splice(i, 1);
           if (nb && !r.includes("Autre")) r.push("Autre");
           for (const a of etat.articles) if (a.rayon === nom) a.rayon = "Autre";
@@ -672,49 +1052,45 @@
   }
 
   function ouvrirSauvegarde() {
-    ouvrirFeuille(`
-      <h3>Sauvegarder / restaurer</h3>
-      <p class="note">Ta liste est enregistrée sur ce téléphone. Pour la garder en lieu sûr ou la passer sur un autre appareil, copie ce texte ; pour la restaurer, colle-le ici puis « Restaurer ».</p>
-      <label class="champ"><span>Données de la liste</span><textarea id="zoneSauvegarde" spellcheck="false">${echapper(JSON.stringify({ articles: etat.articles, rayons: etat.rayons }))}</textarea></label>
+    ouvrirFenetre("Sauvegarder / restaurer", `
+      <p class="note">Ta liste est enregistrée sur cet appareil. Pour la garder en lieu sûr ou la passer sur un autre téléphone, copie ce texte ; pour la restaurer, colle-le ici puis « Restaurer ».</p>
+      <label class="champ"><span>Données de la liste</span><textarea id="zoneSauvegarde" spellcheck="false">${echapper(JSON.stringify({ version: 2, articles: etat.articles, rayons: etat.rayons }))}</textarea></label>
       <div class="actions">
         <button id="okCopier">Copier</button>
         <button class="principal" id="okRestaurer">Restaurer depuis ce texte</button>
-        <button class="discret" data-fermer>Fermer</button>
       </div>`);
     $("okCopier").onclick = async () => {
       try { await navigator.clipboard.writeText($("zoneSauvegarde").value); montrerToast("Copié"); }
       catch (e) { $("zoneSauvegarde").select(); }
     };
     $("okRestaurer").onclick = () => {
-      try {
-        const d = JSON.parse($("zoneSauvegarde").value);
-        if (!Array.isArray(d.articles) || !Array.isArray(d.rayons)) throw new Error();
-        memoriserPourAnnuler();
-        etat.articles = d.articles.map((a) => ({
-          id: a.id || nouvelId(), nom: String(a.nom || "").trim() || "?", rayon: String(a.rayon || "Autre"),
-          quantite: String(a.quantite || ""), coche: !!a.coche, ignore: !!a.ignore
-        }));
-        etat.rayons = d.rayons.map(String);
-        sauver(); fermerFeuille(); afficher();
-        montrerToast("Liste restaurée", true);
-      } catch (e) {
-        montrerToast("Texte invalide");
-      }
+      let donnees = null;
+      try { donnees = lireDonnees(JSON.parse($("zoneSauvegarde").value)); } catch (e) {}
+      if (!donnees) { montrerToast("Texte invalide"); return; }
+      memoriserPourAnnuler();
+      etat.articles = donnees.articles;
+      etat.rayons = donnees.rayons;
+      sauver(); fermerFenetre(); afficher();
+      montrerToast("Liste restaurée", true);
     };
   }
 
-  // ---------- Feuille ----------
-  function ouvrirFeuille(html) {
-    feuille.innerHTML = html;
-    voile.classList.add("ouvert");
+  // ---------- Fenêtre (dialogue) ----------
+  function ouvrirFenetre(titre, html) {
+    fenetreContenu.innerHTML = `
+      <div class="fenetre-tete">
+        <h3>${echapper(titre)}</h3>
+        <button class="fermer" data-fermer aria-label="Fermer" autofocus><svg class="ic"><use href="#i-x"></use></svg></button>
+      </div>${html}`;
+    if (!fenetre.open) fenetre.showModal();
   }
-  function fermerFeuille() {
-    voile.classList.remove("ouvert");
+  function fermerFenetre() {
+    if (fenetre.open) fenetre.close();
   }
-  voile.addEventListener("click", (e) => {
-    if (e.target === voile || e.target.closest("[data-fermer]")) fermerFeuille();
+  fenetre.addEventListener("click", (e) => {
+    // Un clic sur le fond sombre (hors de la fenêtre) la ferme
+    if (e.target === fenetre || e.target.closest("[data-fermer]")) fermerFenetre();
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerFeuille(); });
 
   // ---------- Toast + annuler ----------
   let minuteurToast;
@@ -727,18 +1103,20 @@
   }
   $("toastAnnuler").onclick = () => {
     if (!dernierEtat) return;
-    etat = JSON.parse(dernierEtat);
+    etat = lireDonnees(JSON.parse(dernierEtat)) || etat;
     dernierEtat = null;
     sauver();
+    appliquerTheme();
     afficher();
     $("toast").classList.remove("visible");
   };
 
   // Synchronise si la liste est ouverte dans deux onglets
   window.addEventListener("storage", (e) => {
-    if (e.key === CLE) { etat = charger(); afficher(); }
+    if (e.key === CLE) { etat = charger(); appliquerTheme(); afficher(); }
   });
 
+  appliquerTheme();
   afficher();
 
   // Fonctionne hors connexion (pratique au fond du magasin)

@@ -8,6 +8,8 @@ Ici, on ne fait que rassembler la dernière version de chacune.
 
 | Dossier | Application | Branche de travail |
 | --- | --- | --- |
+| [`musique/`](musique/) | Création musicale : page noire qui rassemble tous les outils de musique (ceux de ce dépôt, plus KAWA, K-WASUB, K-GLITCH, BASSKRUSHER, Expansion Lab, Playlist) | écrite directement sur `main` |
+| [`atelier-rythme/mpc/`](atelier-rythme/mpc/) | Atelier Rythme pour MPC : le plugin à télécharger (zip), son mode d'emploi et un aperçu | construit dans `atelier-rythme/mpc-plugin/` de la branche `ccr-015edbb0-iznl6d` |
 | [`page-noir/`](page-noir/) | Page noir, inspiration musicale | `claude/inspiration-musicale-6kua9g` |
 | [`atelier-rythme/`](atelier-rythme/) | Atelier rythme & mélodie | `ccr-015edbb0-iznl6d` |
 | [`plan-de-morceau/`](plan-de-morceau/) | Plan de morceau | `claude/music-arrangement-app-4llo35` (version PWA : `pages-site`) |

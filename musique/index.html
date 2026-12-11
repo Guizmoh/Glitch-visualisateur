@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Création musicale — Guizmoh</title>
+<meta name="description" content="Tous les outils de création musicale de Guizmoh : trouver une idée, des contraintes, un rythme, une mélodie, un plan de morceau, et des outils pour la MPC et le FM-1.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎹</text></svg>">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000; --card:#0b0d11; --card-hi:#11151b; --line:#1c2129; --line-hi:#2b3440;
+    --txt:#eef2f7; --txt-2:#9aa4b2; --txt-3:#5f6977;
+    --accent:#4d8dff; --accent-2:#7cb0ff; --accent-bg:rgba(77,141,255,0.12);
+    --mono:'JetBrains Mono', ui-monospace, monospace; --sans:'Inter', system-ui, -apple-system, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; min-height:100vh; background:var(--bg); color:var(--txt); font-family:var(--sans); -webkit-font-smoothing:antialiased; padding:40px 16px 48px; }
+  .wrap{ max-width:1080px; margin:0 auto; }
+  a{ color:inherit; }
+
+  header{ margin-bottom:28px; }
+  .eyebrow{ font-family:var(--mono); font-size:0.68rem; letter-spacing:0.24em; text-transform:uppercase; color:var(--accent-2); margin:0 0 12px; }
+  .eyebrow a{ text-decoration:none; color:var(--txt-3); }
+  .eyebrow a:hover{ color:var(--txt); }
+  h1{ font-size:clamp(2rem,6vw,3rem); font-weight:800; letter-spacing:-0.03em; margin:0 0 10px; line-height:1.05; }
+  .lead{ color:var(--txt-2); font-size:1rem; line-height:1.55; margin:0; max-width:620px; }
+
+  /* « Je cherche… » */
+  .finder{ margin:28px 0 8px; }
+  .finder p{ font-family:var(--mono); font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--txt-3); margin:0 0 10px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ font:500 0.86rem var(--sans); color:var(--txt-2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 14px; cursor:pointer; transition:border-color .15s, color .15s, background .15s; }
+  .chip:hover{ color:var(--txt); border-color:var(--line-hi); }
+  .chip[aria-pressed="true"]{ color:#fff; background:var(--accent-bg); border-color:var(--accent); }
+  .chip:focus-visible, .card a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .finder .hint{ font-family:var(--sans); letter-spacing:0; text-transform:none;  min-height:1.4em; margin:12px 0 0; font-size:0.86rem; color:var(--accent-2); }
+
+  section{ margin-top:34px; }
+  .step{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:12px; row-gap:2px; margin:0 0 14px; }
+  .step h2{ white-space:nowrap; }
+  .stepl{ color:var(--accent-2); font-weight:500; }
+  .step .n{ font-family:var(--mono); font-size:0.72rem; color:var(--accent); border:1px solid var(--line-hi); border-radius:6px; padding:2px 7px; }
+  .step h2{ font-size:1.05rem; font-weight:700; margin:0; letter-spacing:-0.01em; }
+  .step span.sub{ color:var(--txt-3); font-size:0.86rem; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+
+  .card{ position:relative; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px 18px; transition:border-color .15s, background .15s, opacity .2s, transform .15s; }
+  .card:hover{ border-color:var(--line-hi); background:var(--card-hi); }
+  .card.match{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .card.dim{ opacity:0.28; }
+  .card .top{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .card .emo{ font-size:1.7rem; line-height:1; }
+  .card h3{ font-size:1.12rem; font-weight:700; margin:0; letter-spacing:-0.01em; }
+  .card h3 a{ text-decoration:none; }
+  .card h3 a::after{ content:''; position:absolute; inset:0; border-radius:16px; }  /* toute la carte est cliquable */
+  .card .where{ font-family:var(--mono); font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--txt-3); margin-top:3px; }
+  .card p{ font-size:0.88rem; line-height:1.55; color:var(--txt-2); margin:0 0 12px; }
+  .card ul{ margin:0 0 14px; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
+  .card li{ font-size:0.74rem; color:var(--txt-2); border:1px solid var(--line); border-radius:6px; padding:3px 8px; }
+  .card .links{ margin-top:auto; display:flex; flex-wrap:wrap; gap:8px; }
+  .card .links a{ position:relative; z-index:1; font-family:var(--mono); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; color:var(--accent-2); border:1px solid var(--line-hi); border-radius:8px; padding:7px 10px; }
+  .card .links a:hover{ color:#fff; border-color:var(--accent); }
+  .card .links a.main{ color:#fff; background:var(--accent); border-color:var(--accent); }
+  .card .links a.main:hover{ background:#3b7cf0; }
+  .badge{ font-family:var(--mono); font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:#f2c14e; border:1px solid #4a3d17; border-radius:5px; padding:2px 6px; margin-left:auto; align-self:flex-start; }
+
+  footer{ margin-top:44px; padding-top:20px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:0.82rem; color:var(--txt-3); }
+  footer a{ color:var(--txt-2); }
+  @media (max-width:520px){ body{ padding-top:28px; } .cards{ grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow"><a href="../">Guizmoh</a> / musique</p>
+    <h1>Création musicale</h1>
+    <p class="lead">Tous mes outils pour faire de la musique, rangés dans l'ordre où on s'en sert : trouver l'idée, composer, arranger, puis passer sur la machine.</p>
+  </header>
+
+  <div class="finder" role="group" aria-label="Je cherche">
+    <p>Je cherche…</p>
+    <div class="chips">
+      <button class="chip" data-tag="idee" aria-pressed="false">une idée</button>
+      <button class="chip" data-tag="contraintes" aria-pressed="false">des contraintes</button>
+      <button class="chip" data-tag="melodie" aria-pressed="false">une mélodie</button>
+      <button class="chip" data-tag="rythme" aria-pressed="false">un rythme</button>
+      <button class="chip" data-tag="accords" aria-pressed="false">des accords</button>
+      <button class="chip" data-tag="plan" aria-pressed="false">un plan de morceau</button>
+      <button class="chip" data-tag="basse" aria-pressed="false">un son de basse</button>
+      <button class="chip" data-tag="mpc" aria-pressed="false">un outil pour la MPC</button>
+      <button class="chip" data-tag="fm1" aria-pressed="false">un firmware FM-1</button>
+      <button class="chip" data-tag="midi" aria-pressed="false">du MIDI</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <section>
+    <div class="step"><h2>De l'idée au morceau</h2><span class="sub">quand la page est blanche, dans l'ordre</span></div>
+    <div class="cards">
+      <article class="card" data-tags="idee contraintes melodie accords rythme">
+        <div class="top"><span class="emo">🌑</span><div><h3><a href="../page-noir/">Page noir</a></h3><div class="where"><b class="stepl">étape 1 · l'idée</b> · dans le navigateur · s'installe</div></div></div>
+        <p>Un tirage d'inspiration complet : style (84 styles et mélanges) avec morceaux de référence, tempo, pattern rythmique, gamme, ambiance, structure, et une contrainte créative à respecter. Chrono à paliers pour finir le morceau.</p>
+        <ul><li>idée de départ</li><li>contraintes créatives</li><li>pistes de mélodie</li><li>sample Freesound</li></ul>
+        <div class="links"><a class="main" href="../page-noir/">Ouvrir</a></div>
+      </article>
+      <article class="card" data-tags="rythme melodie accords basse midi idee">
+        <div class="top"><span class="emo">🥁</span><div><h3><a href="../atelier-rythme/">Atelier rythme &amp; mélodie</a></h3><div class="where"><b class="stepl">étape 2 · composer</b> · dans le navigateur</div></div></div>
+        <p>Des rythmes de batterie originaux qui tournent quand même (17 styles, dont reggae, dub et dubstep, mesures composées). Ajoute ensuite accords, mélodie et basse, même une mélodie tirée d'un mot ou d'une phrase. Verrouille ce qui te plaît, relance le reste.</p>
+        <ul><li>batterie d'abord</li><li>mélodie depuis un mot</li><li>« contre mes habitudes »</li><li>export MIDI</li></ul>
+        <div class="links"><a class="main" href="../atelier-rythme/">Ouvrir</a></div>
+      </article>
+      <article class="card" data-tags="plan">
+        <div class="top"><span class="emo">🎼</span><div><h3><a href="../plan-de-morceau/">Plan de morceau</a></h3><div class="where"><b class="stepl">étape 3 · arranger</b> · dans le navigateur · s'installe</div></div></div>
+        <p>Calcule l'arrangement (intro, couplet, refrain, pont, drop, outro) en mesures selon la durée voulue, le tempo et le genre.</p>
+        <div class="links"><a class="main" href="../plan-de-morceau/">Ouvrir</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="step"><h2>Sur la MPC</h2><span class="sub">plugins et kits pour MPC autonome (MPC OS 3.10.1+)</span></div>
+    <div class="cards">
+      <article class="card" data-tags="mpc rythme midi">
+        <div class="top"><span class="emo">🎛️</span><div><h3><a href="../atelier-rythme/mpc/Atelier-Rythme-MPC.zip">Atelier Rythme MPC</a></h3><div class="where">plugin instrument · MPC Gen 2 et 32 bits</div></div><span class="badge">nouveau</span></div>
+        <p>L'atelier de rythmes directement dans la MPC : grille tactile 8 × 16, 17 styles, 8 patterns aux pads, calé sur le tempo de la MPC, export .mid pour tes propres samples.</p>
+        <ul><li>pas encore testé sur MPC</li></ul>
+        <div class="links"><a class="main" href="../atelier-rythme/mpc/Atelier-Rythme-MPC.zip" download>Télécharger</a><a href="../atelier-rythme/mpc/LISEZ-MOI.txt">Mode d'emploi</a><a href="../atelier-rythme/mpc/apercu-grille.png">Aperçu</a></div>
+      </article>
+      <article class="card" data-tags="mpc basse">
+        <div class="top"><span class="emo">🔊</span><div><h3><a href="https://guizmoh.github.io/SUBKRUSHER-MPC/">BASSKRUSHER</a></h3><div class="where">plugin de basse pour MPC</div></div></div>
+        <p>Concepteur de basses mono : sub propre, wavetables avec FM, reese, filtre, saturation, wobbles calés sur le tempo, 129 presets, 6 thèmes d'écran.</p>
+        <div class="links"><a class="main" href="https://guizmoh.github.io/SUBKRUSHER-MPC/">Site</a><a href="https://guizmoh.github.io/SUBKRUSHER-MPC/manual.html">Manuel</a><a href="https://github.com/Guizmoh/SUBKRUSHER-MPC/releases/latest">Télécharger</a></div>
+      </article>
+      <article class="card" data-tags="mpc rythme">
+        <div class="top"><span class="emo">📦</span><div><h3><a href="https://guizmoh.github.io/expansion-lab/">Expansion Lab</a></h3><div class="where">dans le navigateur · gratuit</div></div></div>
+        <p>Fabrique tes kits de batterie et tes expansions MPC à partir de tes samples, prêts à copier sur la machine.</p>
+        <div class="links"><a class="main" href="https://guizmoh.github.io/expansion-lab/">Ouvrir</a><a href="https://guizmoh.github.io/expansion-lab/mpc-kit-maker.html">Kit</a><a href="https://guizmoh.github.io/expansion-lab/mpc-expansion-maker.html">Expansion</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="step"><h2>Sur le FM-1</h2><span class="sub">firmwares gratuits pour le M-VAVE FM-1</span></div>
+    <div class="cards">
+      <article class="card" data-tags="fm1 rythme melodie">
+        <div class="top"><span class="emo">🟩</span><div><h3><a href="https://guizmoh.github.io/Kawa-Tracker-Fm1/">KAWA</a></h3><div class="where">tracker de poche</div></div></div>
+        <p>Un tracker complet dans le FM-1 : six pistes (pulse, wavetable, bruit, FM, batterie, samples), séquenceur pas à pas et chansons, effets live.</p>
+        <div class="links"><a class="main" href="https://guizmoh.github.io/Kawa-Tracker-Fm1/">Site</a><a href="https://guizmoh.github.io/Kawa-Tracker-Fm1/emulator/index.html">Émulateur</a><a href="https://guizmoh.github.io/Kawa-Tracker-Fm1/manual/index.html">Manuel</a></div>
+      </article>
+      <article class="card" data-tags="fm1 basse">
+        <div class="top"><span class="emo">🟦</span><div><h3><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">K-WASUB</a></h3><div class="where">synthé de basse moderne</div></div></div>
+        <p>Transforme le FM-1 en synthé de basse moderne, avec son séquenceur. Émulateur dans le navigateur pour l'essayer avant de flasher.</p>
+        <div class="links"><a class="main" href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">Site</a><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/emulator/">Émulateur</a><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/manual.html">Manuel</a></div>
+      </article>
+      <article class="card" data-tags="fm1">
+        <div class="top"><span class="emo">🟥</span><div><h3><a href="https://github.com/Guizmoh/K-Glitch">K-GLITCH</a></h3><div class="where">instrument glitch · code source</div></div><span class="badge">en cours</span></div>
+        <p>Un instrument glitch pour le FM-1, bâti sur KAWA : boucles, stutters, scratch, reverse, freeze, tape-stop. Pas encore de version validée.</p>
+        <div class="links"><a class="main" href="https://github.com/Guizmoh/K-Glitch">Voir le code</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="step"><h2>Brancher et partager</h2><span class="sub">contrôleurs et écoute</span></div>
+    <div class="cards">
+      <article class="card" data-tags="midi">
+        <div class="top"><span class="emo">🎚️</span><div><h3><a href="../midi/">Fiches MIDI</a></h3><div class="where">dans le navigateur</div></div></div>
+        <p>Assigne les contrôles de tes machines MIDI (potards, encodeur, pages Shift) et exporte la fiche en image, JSON ou à imprimer.</p>
+        <div class="links"><a class="main" href="../midi/">Ouvrir</a></div>
+      </article>
+      <article class="card" data-tags="">
+        <div class="top"><span class="emo">🎧</span><div><h3><a href="https://guizmoh.github.io/PLAYLIST-OMNIPOTARD/">Playlist</a></h3><div class="where">site d'écoute</div></div></div>
+        <p>Partage tes morceaux : les auditeurs notent et commentent sans compte, même à un moment précis du morceau.</p>
+        <div class="links"><a class="main" href="https://guizmoh.github.io/PLAYLIST-OMNIPOTARD/">Ouvrir</a></div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <span>Les visuels, le jeu et le reste : <a href="../">toutes les applications</a></span>
+    <span>Les outils web marchent sur ordinateur et téléphone.</span>
+  </footer>
+</div>
+<script>
+  // « Je cherche… » : met en avant les outils qui répondent, estompe les autres
+  const chips = document.querySelectorAll('.chip');
+  const cards = document.querySelectorAll('.card');
+  const hint = document.getElementById('hint');
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    const on = chip.getAttribute('aria-pressed') !== 'true';
+    chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+    let first = null, n = 0;
+    cards.forEach(card => {
+      const hit = on && card.dataset.tags.split(' ').includes(chip.dataset.tag);
+      card.classList.toggle('match', hit);
+      card.classList.toggle('dim', on && !hit);
+      if (hit) { n++; first = first || card; }
+    });
+    if (on) {
+      chip.setAttribute('aria-pressed', 'true');
+      hint.textContent = n + (n > 1 ? ' outils pour ça' : ' outil pour ça') + ' : ' + [...cards].filter(c => c.classList.contains('match')).map(c => c.querySelector('h3').textContent).join(', ');
+      first.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    } else hint.textContent = '';
+  }));
+</script>
+</body>
+</html>

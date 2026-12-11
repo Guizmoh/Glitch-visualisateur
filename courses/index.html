@@ -36,6 +36,7 @@
     --danger:#c2453a;
     --shadow:0 1px 2px rgba(30,30,20,.05), 0 6px 20px rgba(30,30,20,.05);
     --voile:rgba(20,20,15,.38);
+    --toast-action:#8ce0ae;
     --radius:16px;
     --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme:light;
@@ -55,6 +56,7 @@
       --danger:#ef7064;
       --shadow:0 1px 0 rgba(255,255,255,.03) inset;
       --voile:rgba(0,0,0,.55);
+      --toast-action:#1d7444;
       color-scheme:dark;
     }
   }
@@ -72,6 +74,7 @@
     --danger:#ef7064;
     --shadow:0 1px 0 rgba(255,255,255,.03) inset;
     --voile:rgba(0,0,0,.55);
+    --toast-action:#1d7444;
     color-scheme:dark;
   }
 
@@ -327,6 +330,23 @@
   }
   .themes button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
 
+  .grille-rayons{ display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:12px; }
+  .grille-rayons button{
+    border:1px solid var(--border); background:var(--surface-2); border-radius:12px;
+    padding:11px 10px; font-size:15px; font-weight:600; text-align:left;
+    display:flex; align-items:center; gap:9px; min-width:0;
+  }
+  .grille-rayons button span:last-child{ line-height:1.2; overflow-wrap:anywhere; }
+  .grille-rayons button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+  .grille-rayons .emo{ font-size:20px; flex:none; }
+
+  .partage button{ justify-content:flex-start; text-align:left; padding:14px; }
+  .partage .emo{ font-size:26px; width:34px; text-align:center; flex:none; }
+  .partage strong{ display:block; }
+  .partage small{ display:block; font-weight:400; color:var(--text-1); font-size:13px; margin-top:2px; }
+  .apercu{ display:block; width:100%; border-radius:14px; border:1px solid var(--border); margin:4px 0 12px; }
+  .lien-partage{ word-break:break-all; font-size:13px; color:var(--text-1); background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:0 0 12px; max-height:90px; overflow:auto; }
+
   .liste-rayons{ list-style:none; margin:0 0 12px; padding:0; }
   .liste-rayons li{ display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--border); }
   .liste-rayons li span{ flex:1; }
@@ -338,12 +358,12 @@
     position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); z-index:30;
     transform:translateX(-50%) translateY(20px); opacity:0;
     background:var(--text-0); color:var(--bg);
-    padding:10px 16px; border-radius:99px; font-size:15px; max-width:calc(100% - 32px);
+    padding:10px 18px; border-radius:22px; font-size:15px; width:max-content; max-width:calc(100% - 32px);
     transition:opacity .2s, transform .2s; pointer-events:none;
     display:flex; gap:14px; align-items:center;
   }
   .toast.visible{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
-  .toast button{ border:0; background:transparent; color:var(--accent); font-weight:700; padding:0; filter:brightness(1.2); }
+  .toast button{ border:0; background:transparent; color:var(--toast-action); font-weight:700; padding:0; white-space:nowrap; }
 
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ transition:none !important; animation:none !important; }
@@ -364,6 +384,7 @@
   <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-panier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
   <symbol id="i-liste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12"/></symbol>
   <symbol id="i-retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
 </svg>
 
@@ -371,6 +392,7 @@
   <div class="page">
     <div class="entete">
       <h1>Mes courses</h1>
+      <button class="bouton-icone" id="btnPartager" aria-label="Partager la liste" title="Partager la liste"><svg class="ic"><use href="#i-partager"></use></svg></button>
       <button class="bouton-icone" id="btnTheme" aria-label="Thème"><svg class="ic"><use href="#i-auto"></use></svg></button>
       <button class="bouton-icone" id="btnMenu" aria-label="Menu"><svg class="ic"><use href="#i-menu"></use></svg></button>
     </div>
@@ -398,7 +420,7 @@
 <div class="barre-bas"><div class="page" id="barreBas"></div></div>
 
 <dialog id="fenetre"><div class="fenetre" id="fenetreContenu"></div></dialog>
-<div class="toast" id="toast" role="status"><span id="toastTexte"></span><button id="toastAnnuler">Annuler</button></div>
+<div class="toast" id="toast" role="status"><span id="toastTexte"></span><button id="toastAction">Annuler</button></div>
 
 <script>
 (() => {
@@ -431,6 +453,62 @@
     ["Liquide vaisselle", "Maison & entretien"], ["Sacs poubelle", "Maison & entretien"]
   ];
 
+  // Mots-clés pour deviner le rayon d'un nouvel article (sans accents ; « - » relie
+  // les mots d'une même expression). Le mot qui vient en premier dans le nom gagne :
+  // « jus d'orange » va aux boissons, « sauce tomate » à l'épicerie.
+  const MOTS_RAYONS = {
+    "Fruits & légumes": "fruit legume pomme poire banane orange citron clementine mandarine pamplemousse kiwi fraise framboise myrtille mure cerise peche nectarine abricot prune raisin melon pasteque ananas mangue avocat grenade figue datte litchi tomate salade laitue mache roquette epinard carotte courgette aubergine poivron concombre oignon echalote ail poireau chou brocoli chou-fleur haricot-vert pomme-de-terre patate champignon radis betterave celeri fenouil navet potiron citrouille courge butternut panais persil basilic coriandre menthe ciboulette thym romarin gingembre artichaut asperge endive",
+    "Boulangerie": "pain baguette croissant brioche pain-au-chocolat chocolatine viennoiserie ficelle flute tradition bagel tarte gateau eclair chausson muffin",
+    "Crèmerie & frais": "lait beurre creme creme-fraiche yaourt yogourt fromage emmental gruyere comte camembert brie mozzarella parmesan chevre feta raclette roquefort reblochon mascarpone ricotta fromage-blanc petit-suisse skyr kefir oeuf jambon lardon bacon saucisson chorizo salami pate pate-feuilletee pate-brisee pizza rillettes surimi houmous tarama flan creme-dessert margarine quiche knacki gnocchi ravioli tortellini blanc-de-poulet blanc-de-dinde",
+    "Viande & poisson": "viande poulet dinde boeuf steak hache veau porc agneau canard saucisse merguez chipolata escalope roti cote cotelette poisson saumon cabillaud crevette gambas moule colin lieu truite dorade cordon-bleu nugget lapin magret brochette boudin",
+    "Épicerie": "pates spaghetti tagliatelle penne coquillette fusilli macaroni lasagne riz semoule couscous quinoa boulgour lentille pois-chiche farine sucre sel poivre huile vinaigre moutarde mayonnaise ketchup sauce pesto concentre coulis epice curry paprika cannelle vanille cafe the tisane chocolat cacao cereale muesli granola biscuit cookie madeleine biscotte confiture miel nutella pate-a-tartiner conserve thon sardine maquereau mais petits-pois haricot flageolet soupe bouillon chips cacahuete pistache amande noix noisette olive cornichon compote levure maizena puree lait-de-coco bonbon aperitif crackers",
+    "Surgelés": "surgele glace sorbet esquimau frite glacon poisson-pane creme-glacee",
+    "Boissons": "boisson eau eau-gazeuse jus soda coca cola limonade sirop biere vin champagne cidre the-glace ice-tea orangina perrier schweppes whisky rhum vodka gin pastis smoothie",
+    "Hygiène & beauté": "dentifrice brosse-a-dent shampoing shampooing apres-shampoing gel-douche douche savon deodorant deo rasoir mousse-a-raser coton coton-tige papier-toilette pq mouchoir serviette-hygienique tampon protege-slip couche lingette creme-hydratante creme-solaire creme-main maquillage mascara vernis parfum lait-corporel demaquillant eau-micellaire bain-de-bouche fil-dentaire",
+    "Maison & entretien": "liquide-vaisselle produit-vaisselle pastille-lave-vaisselle tablette-lave-vaisselle sel-lave-vaisselle lessive adoucissant eponge sac-poubelle poubelle essuie-tout sopalin javel eau-de-javel nettoyant desinfectant degraissant detartrant vinaigre-blanc film-alimentaire papier-alu aluminium papier-cuisson ampoule pile allumette bougie litiere croquette patee sac-congelation serpillere gant-menage"
+  };
+
+  const MOTS_INUTILES = new Set(["de", "du", "des", "d", "a", "au", "aux", "en", "l", "la", "le", "les", "pour", "et"]);
+  const motsDe = (texte) => normaliser(texte).split(/[^a-z0-9]+/).filter((m) => m && !MOTS_INUTILES.has(m));
+
+  const INDEX_RAYONS = [];
+  for (const [rayon, cles] of Object.entries(MOTS_RAYONS)) {
+    for (const cle of cles.split(/\s+/)) INDEX_RAYONS.push({ mots: motsDe(cle.replace(/-/g, " ")), rayon });
+  }
+
+  // 2 = même mot, 1 = même mot au pluriel (pomme / pommes, chou / choux), 0 = différent
+  function memeMot(mot, cle) {
+    if (mot === cle) return 2;
+    return mot === cle + "s" || mot === cle + "x" || cle === mot + "s" || cle === mot + "x" ? 1 : 0;
+  }
+
+  function deviner(nom) {
+    const appris = etat.appris[cleApprise(nom)];
+    if (appris && etat.rayons.includes(appris)) return appris;
+    const mots = motsDe(nom);
+    if (mots.some((m) => m.startsWith("surgel")) && etat.rayons.includes("Surgelés")) return "Surgelés";
+    let meilleur = null;
+    for (const { mots: cles, rayon } of INDEX_RAYONS) {
+      if (!etat.rayons.includes(rayon)) continue;
+      for (let i = 0; i + cles.length <= mots.length; i++) {
+        let exact = true;
+        const trouve = cles.every((cle, j) => {
+          const m = memeMot(mots[i + j], cle);
+          if (m === 1) exact = false;
+          return m > 0;
+        });
+        if (!trouve) continue;
+        // Le plus tôt dans le nom, puis l'expression la plus longue, puis le mot exact
+        if (!meilleur || i < meilleur.i || (i === meilleur.i &&
+            (cles.length > meilleur.long || (cles.length === meilleur.long && exact && !meilleur.exact)))) {
+          meilleur = { i, long: cles.length, exact, rayon };
+        }
+        break;
+      }
+    }
+    return meilleur && meilleur.rayon;
+  }
+
   const THEMES = { auto: "Automatique", clair: "Clair", sombre: "Sombre" };
   const ICONES_THEME = { auto: "#i-auto", clair: "#i-soleil", sombre: "#i-lune" };
 
@@ -444,7 +522,8 @@
   function etatVide() {
     return {
       version: 2, articles: [], rayons: [...RAYONS_PAR_DEFAUT],
-      mode: "preparer", fermes: { preparer: [], magasin: [] }, theme: "auto"
+      mode: "preparer", fermes: { preparer: [], magasin: [] }, theme: "auto",
+      appris: {} // nom normalisé → rayon, retenu quand on corrige un rayon
     };
   }
 
@@ -462,6 +541,9 @@
       aAcheter: "aAcheter" in a ? !!a.aAcheter : !a.ignore,
       pris: "pris" in a ? !!a.pris : !!a.coche
     }));
+    if (d.appris && typeof d.appris === "object") {
+      for (const [cle, rayon] of Object.entries(d.appris)) e.appris[cle] = String(rayon);
+    }
     if (d.version === 2) {
       if (d.mode === "magasin") e.mode = "magasin";
       if (d.fermes) {
@@ -492,7 +574,8 @@
   function nouvelId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   function normaliser(texte) {
-    return texte.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return texte.trim().toLocaleLowerCase("fr").replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function echapper(texte) {
@@ -558,9 +641,7 @@
     $("ongletPreparer").setAttribute("aria-selected", String(!enMagasin));
     $("ongletMagasin").setAttribute("aria-selected", String(enMagasin));
 
-    const choix = $("choixRayonAjout");
-    const rayonChoisi = etat.rayons.includes(choix.value) ? choix.value : etat.rayons[0];
-    choix.innerHTML = optionsRayons(rayonChoisi);
+    remplirChoixRayon();
 
     afficherCompteurs();
     afficherBarreBas();
@@ -828,7 +909,33 @@
     }
   });
 
-  champ.addEventListener("input", afficher);
+  // ---------- Rayon du nouvel article ----------
+  // « ✨ Auto » par défaut : le rayon se devine pendant qu'on tape le nom.
+  // Si on choisit un rayon à la main, il est respecté (et retenu pour ce nom).
+  const choixRayon = $("choixRayonAjout");
+  let rayonManuel = false;
+  let signatureRayons = "";
+
+  function remplirChoixRayon() {
+    const signature = etat.rayons.join("|");
+    if (signature === signatureRayons) return; // inutile de tout reconstruire
+    signatureRayons = signature;
+    const valeur = choixRayon.value;
+    choixRayon.innerHTML = `<option value="">✨ Auto</option>` + optionsRayons();
+    choixRayon.value = etat.rayons.includes(valeur) ? valeur : "";
+  }
+
+  function majRayonAuto() {
+    if (rayonManuel) return;
+    choixRayon.value = (champ.value.trim() && deviner(champ.value)) || "";
+  }
+
+  choixRayon.addEventListener("change", () => { rayonManuel = choixRayon.value !== ""; });
+  champ.addEventListener("input", () => {
+    if (!champ.value.trim()) rayonManuel = false;
+    majRayonAuto();
+    afficher();
+  });
 
   $("formAjout").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -846,17 +953,62 @@
         ? `« ${existant.nom} » est déjà sur la liste`
         : `« ${existant.nom} » remis sur la liste`);
     } else {
-      cible = { id: nouvelId(), nom, rayon: $("choixRayonAjout").value || "Autre", quantite: "", aAcheter: true, pris: false };
+      const rayon = choixRayon.value || deviner(nom) || rayonParDefaut();
+      if (rayonManuel) apprendre(nom, rayon);
+      cible = { id: nouvelId(), nom, rayon, quantite: "", aAcheter: true, pris: false };
       etat.articles.push(cible);
-      montrerToast(`« ${nom} » ajouté`);
+      const id = cible.id;
+      montrerToast(`« ${nom} » → ${emoji(rayon)} ${rayon}`, false, { libelle: "Changer", action: () => ouvrirChoixRayon(id) });
     }
     cible.aAcheter = true;
     cible.pris = false;
     ouvrirRayon(cible.rayon);
     champ.value = "";
+    rayonManuel = false;
+    choixRayon.value = "";
     sauver();
     afficher();
     champ.focus();
+  }
+
+  function rayonParDefaut() {
+    return etat.rayons.includes("Autre") ? "Autre" : etat.rayons[etat.rayons.length - 1];
+  }
+
+  // « Kouign-amann », « kouign amann » et « Kouign-Amann » donnent la même clé
+  const cleApprise = (nom) => motsDe(nom).join(" ");
+
+  function apprendre(nom, rayon) {
+    const cle = cleApprise(nom);
+    if (cle) etat.appris[cle] = rayon;
+  }
+
+  function changerRayon(a, rayon) {
+    if (a.rayon === rayon) return;
+    a.rayon = rayon;
+    apprendre(a.nom, rayon);
+    ouvrirRayon(rayon);
+  }
+
+  function grilleRayons(selection) {
+    return `<div class="grille-rayons">${etat.rayons.map((r) => `
+      <button type="button" data-rayon="${echapper(r)}" aria-pressed="${r === selection}">
+        <span class="emo">${emoji(r)}</span><span>${echapper(r)}</span>
+      </button>`).join("")}</div>`;
+  }
+
+  // Choix du rayon en un geste (depuis « Changer » après un ajout)
+  function ouvrirChoixRayon(id) {
+    const a = article(id);
+    if (!a) return;
+    ouvrirFenetre(`Rayon de « ${a.nom} »`, grilleRayons(a.rayon));
+    fenetreContenu.querySelector(".grille-rayons").onclick = (e) => {
+      const b = e.target.closest("[data-rayon]");
+      if (!b) return;
+      changerRayon(a, b.dataset.rayon);
+      sauver(); fermerFenetre(); afficher();
+      montrerToast(`« ${a.nom} » → ${emoji(a.rayon)} ${a.rayon}`);
+    };
   }
 
   function chargerExemples() {
@@ -906,13 +1058,21 @@
         <input id="editQuantite" value="${echapper(a.quantite || "")}" placeholder="ex. 2, 1 kg, x6…">
         <div class="quantites">${["x2", "x3", "x6", "500 g", "1 kg"].map((q) => `<button type="button" data-quantite="${q}">${q}</button>`).join("")}</div>
       </label>
-      <label class="champ"><span>Rayon</span><select id="editRayon">${optionsRayons(a.rayon)}</select></label>
+      <div class="champ"><span>Rayon</span>${grilleRayons(a.rayon)}</div>
       <div class="actions">
         <button class="principal" id="okEdit">Enregistrer</button>
         ${etat.mode === "magasin" && a.aAcheter ? `<button id="okRetirer">Pas besoin cette fois</button>` : ""}
         <button class="danger" id="okSupprimer">Supprimer de mes articles</button>
       </div>`);
 
+    let rayonEdit = a.rayon;
+    const grille = fenetreContenu.querySelector(".grille-rayons");
+    grille.onclick = (e) => {
+      const b = e.target.closest("[data-rayon]");
+      if (!b) return;
+      rayonEdit = b.dataset.rayon;
+      grille.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    };
     fenetreContenu.querySelector(".quantites").onclick = (e) => {
       const q = e.target.dataset.quantite;
       if (q) $("editQuantite").value = q;
@@ -922,7 +1082,7 @@
       if (!nom) { $("editNom").focus(); return; }
       a.nom = nom;
       a.quantite = $("editQuantite").value.trim();
-      if (a.rayon !== $("editRayon").value) { a.rayon = $("editRayon").value; ouvrirRayon(a.rayon); }
+      changerRayon(a, rayonEdit);
       sauver(); fermerFenetre(); afficher();
     };
     const retirer = $("okRetirer");
@@ -950,7 +1110,7 @@
           </button>`).join("")}
       </div>
       <div class="actions menu">
-        <button id="mPartager"><span class="emo">📤</span>Partager ce qu'il reste à acheter</button>
+        <button id="mPartager"><span class="emo">📤</span>Partager la liste (lien, image, texte)</button>
         <button id="mRayons"><span class="emo">🗂️</span>Ordre des rayons</button>
         <button id="mSauvegarde"><span class="emo">💾</span>Sauvegarder / restaurer ma liste</button>
         <button class="danger" id="mVider"><span class="emo">🗑️</span>Effacer tous mes articles</button>
@@ -961,7 +1121,7 @@
       choisirTheme(b.dataset.theme);
       $("choixTheme").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     };
-    $("mPartager").onclick = partager;
+    $("mPartager").onclick = ouvrirPartage;
     $("mRayons").onclick = ouvrirRayons;
     $("mSauvegarde").onclick = ouvrirSauvegarde;
     $("mVider").onclick = () => {
@@ -980,27 +1140,207 @@
     };
   };
 
-  async function partager() {
-    const restants = aAcheter().filter((a) => !a.pris);
-    if (!restants.length) { montrerToast("Rien à acheter !"); return; }
+  // ---------- Partager ----------
+  function groupesAPartager() {
+    const articles = aAcheter().filter((a) => !a.pris);
+    return rayonsOrdonnes()
+      .map((rayon) => ({ rayon, articles: articles.filter((a) => a.rayon === rayon).sort(trier) }))
+      .filter((g) => g.articles.length);
+  }
+
+  function texteAPartager(groupes) {
     let texte = "🛒 Courses\n";
-    for (const rayon of rayonsOrdonnes()) {
-      const dansRayon = restants.filter((a) => a.rayon === rayon).sort(trier);
-      if (!dansRayon.length) continue;
-      texte += `\n${emoji(rayon)} ${rayon}\n`;
-      for (const a of dansRayon) texte += `☐ ${a.nom}${a.quantite ? ` (${a.quantite})` : ""}\n`;
+    for (const g of groupes) {
+      texte += `\n${emoji(g.rayon)} ${g.rayon}\n`;
+      for (const a of g.articles) texte += `☐ ${a.nom}${a.quantite ? ` (${a.quantite})` : ""}\n`;
     }
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Courses", text: texte });
-      } else {
-        await navigator.clipboard.writeText(texte);
-        montrerToast("Liste copiée");
+    return texte;
+  }
+
+  function base64url(octets) {
+    let binaire = "";
+    for (let i = 0; i < octets.length; i += 0x8000) binaire += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+    return btoa(binaire).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  // La liste voyage dans le lien lui-même (après le #) : pas besoin de serveur
+  async function lienAPartager(groupes) {
+    const donnees = {
+      v: 1, d: new Date().toISOString().slice(0, 10),
+      r: groupes.map((g) => [g.rayon, emoji(g.rayon), g.articles.map((a) => a.quantite ? [a.nom, a.quantite] : [a.nom])])
+    };
+    const octets = new TextEncoder().encode(JSON.stringify(donnees));
+    let code = "j" + base64url(octets);
+    if (typeof CompressionStream === "function") {
+      try {
+        const flux = new Blob([octets]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        code = "z" + base64url(new Uint8Array(await new Response(flux).arrayBuffer()));
+      } catch (e) { /* on garde la version non compressée */ }
+    }
+    return new URL("partage.html", location.href).href + "#" + code;
+  }
+
+  function arrondi(c, x, y, l, h, r) {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x, y, l, h, r); else c.rect(x, y, l, h);
+  }
+
+  function tronquer(c, texte, max) {
+    if (c.measureText(texte).width <= max) return texte;
+    while (texte.length > 1 && c.measureText(texte + "…").width > max) texte = texte.slice(0, -1);
+    return texte + "…";
+  }
+
+  // Dessine la liste dans une image, en une ou deux colonnes selon sa longueur
+  function imageAPartager(groupes) {
+    const L = 1080, M = 72, H_LIGNE = 66, H_RAYON = 92, H_ENTETE = 230, ECART = 40, ESPACE = 18;
+    const nbArticles = groupes.reduce((n, g) => n + g.articles.length, 0);
+    const colonnes = nbArticles + groupes.length > 20 ? 2 : 1;
+    const largeurCol = (L - 2 * M - (colonnes - 1) * ECART) / colonnes;
+    const hauteur = (g) => H_RAYON + g.articles.length * H_LIGNE;
+
+    // Répartit les rayons dans les colonnes sans en couper un
+    const total = groupes.reduce((h, g) => h + hauteur(g) + ESPACE, 0);
+    const cols = [[]];
+    let h = 0;
+    for (const g of groupes) {
+      if (cols.length < colonnes && h > 0 && h + (hauteur(g) + ESPACE) / 2 > total / colonnes) { cols.push([]); h = 0; }
+      cols[cols.length - 1].push(g);
+      h += hauteur(g) + ESPACE;
+    }
+    const hauteurCols = Math.max(...cols.map((col) => col.reduce((s, g) => s + hauteur(g) + ESPACE, 0)));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = L;
+    canvas.height = H_ENTETE + hauteurCols + 70;
+    const c = canvas.getContext("2d");
+    const police = (taille, graisse = 500) => `${graisse} ${taille}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+
+    c.fillStyle = "#f4f2ec";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = "#1c201d";
+    c.font = police(68, 800);
+    c.fillText("🛒 Courses", M, M + 64);
+    c.fillStyle = "#5b615c";
+    c.font = police(34);
+    const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    c.fillText(`${date} · ${pluriel(nbArticles, "article")}`, M, M + 120);
+
+    cols.forEach((col, ic) => {
+      const x = M + ic * (largeurCol + ECART);
+      let y = H_ENTETE;
+      for (const g of col) {
+        c.fillStyle = "#ffffff";
+        arrondi(c, x, y, largeurCol, hauteur(g), 28);
+        c.fill();
+        c.strokeStyle = "#e4dfd4";
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = "#2f8a57";
+        c.font = police(36, 700);
+        c.fillText(tronquer(c, `${emoji(g.rayon)}  ${g.rayon}`, largeurCol - 56), x + 28, y + 60);
+        let yl = y + H_RAYON;
+        for (const a of g.articles) {
+          c.strokeStyle = "#9aa09a";
+          c.lineWidth = 3;
+          arrondi(c, x + 28, yl - 4, 36, 36, 9);
+          c.stroke();
+          let largeurQte = 0;
+          if (a.quantite) {
+            c.font = police(28, 600);
+            const q = tronquer(c, a.quantite, 170);
+            largeurQte = c.measureText(q).width + 28;
+            c.fillStyle = "#f0ede6";
+            arrondi(c, x + largeurCol - 28 - largeurQte, yl - 4, largeurQte, 38, 19);
+            c.fill();
+            c.fillStyle = "#5b615c";
+            c.fillText(q, x + largeurCol - 14 - largeurQte, yl + 25);
+          }
+          c.fillStyle = "#1c201d";
+          c.font = police(36);
+          c.fillText(tronquer(c, a.nom, largeurCol - 112 - (largeurQte ? largeurQte + 16 : 0)), x + 84, yl + 27);
+          yl += H_LIGNE;
+        }
+        y += hauteur(g) + ESPACE;
       }
+    });
+    return new Promise((ok) => canvas.toBlob(ok, "image/png"));
+  }
+
+  // Ouvre le partage du téléphone ; renvoie false s'il n'existe pas ou a échoué
+  async function partagerNatif(donnees) {
+    if (!navigator.share) return false;
+    try {
+      await navigator.share(donnees);
       fermerFenetre();
+      return true;
     } catch (e) {
-      if (e && e.name !== "AbortError") montrerToast("Partage impossible");
+      return !!e && e.name === "AbortError"; // annulé par la personne : rien d'autre à faire
     }
+  }
+
+  async function copier(texte, message) {
+    try { await navigator.clipboard.writeText(texte); montrerToast(message); }
+    catch (e) { montrerToast("Copie impossible"); }
+  }
+
+  function ouvrirPartage() {
+    const groupes = groupesAPartager();
+    const nb = groupes.reduce((n, g) => n + g.articles.length, 0);
+    if (!nb) {
+      fermerFenetre();
+      montrerToast("Rien à partager : choisis d'abord tes articles");
+      return;
+    }
+    // Préparés tout de suite pour que le partage parte dès le clic
+    const lien = lienAPartager(groupes);
+    const image = imageAPartager(groupes);
+    const texte = texteAPartager(groupes);
+
+    ouvrirFenetre("Partager la liste", `
+      <p class="note">${pluriel(nb, "article")} à acheter${aAcheter().some((a) => a.pris) ? ", sans ceux déjà dans le caddie" : ""}.</p>
+      <div class="actions partage">
+        <button id="pLien"><span class="emo">🔗</span><span><strong>Lien à cocher</strong><small>Une page web où l'on coche au magasin</small></span></button>
+        <button id="pImage"><span class="emo">🖼️</span><span><strong>Image</strong><small>La liste en photo, pour une messagerie</small></span></button>
+        <button id="pTexte"><span class="emo">📝</span><span><strong>Texte</strong><small>Pour un SMS, WhatsApp ou des notes</small></span></button>
+      </div>`);
+
+    $("pLien").onclick = async () => {
+      const url = await lien;
+      if (await partagerNatif({ title: "Liste de courses", text: "Ma liste de courses, à cocher :", url })) return;
+      ouvrirFenetre("Lien à cocher", `
+        <p class="note">Ce lien ouvre une page où l'on coche les articles. Chacun coche sur son propre téléphone : les coches ne passent pas d'une personne à l'autre.</p>
+        <div class="lien-partage">${echapper(url)}</div>
+        <div class="actions">
+          <button class="principal" id="okCopierLien">Copier le lien</button>
+          <button id="okOuvrirLien">Ouvrir la page</button>
+        </div>`);
+      $("okCopierLien").onclick = () => copier(url, "Lien copié");
+      $("okOuvrirLien").onclick = () => window.open(url, "_blank");
+    };
+
+    $("pImage").onclick = async () => {
+      const blob = await image;
+      const fichier = new File([blob], "courses.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [fichier] }) &&
+          await partagerNatif({ files: [fichier], title: "Liste de courses" })) return;
+      const url = URL.createObjectURL(blob);
+      ouvrirFenetre("Image de la liste", `
+        <img class="apercu" src="${url}" alt="La liste de courses en image">
+        <div class="actions"><button class="principal" id="okTelecharger">Enregistrer l'image</button></div>`);
+      $("okTelecharger").onclick = () => {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "courses.png";
+        a.click();
+      };
+    };
+
+    $("pTexte").onclick = async () => {
+      if (await partagerNatif({ title: "Liste de courses", text: texte })) return;
+      fermerFenetre();
+      copier(texte, "Liste copiée");
+    };
   }
 
   function ouvrirRayons() {
@@ -1054,7 +1394,7 @@
   function ouvrirSauvegarde() {
     ouvrirFenetre("Sauvegarder / restaurer", `
       <p class="note">Ta liste est enregistrée sur cet appareil. Pour la garder en lieu sûr ou la passer sur un autre téléphone, copie ce texte ; pour la restaurer, colle-le ici puis « Restaurer ».</p>
-      <label class="champ"><span>Données de la liste</span><textarea id="zoneSauvegarde" spellcheck="false">${echapper(JSON.stringify({ version: 2, articles: etat.articles, rayons: etat.rayons }))}</textarea></label>
+      <label class="champ"><span>Données de la liste</span><textarea id="zoneSauvegarde" spellcheck="false">${echapper(JSON.stringify({ version: 2, articles: etat.articles, rayons: etat.rayons, appris: etat.appris }))}</textarea></label>
       <div class="actions">
         <button id="okCopier">Copier</button>
         <button class="principal" id="okRestaurer">Restaurer depuis ce texte</button>
@@ -1070,6 +1410,7 @@
       memoriserPourAnnuler();
       etat.articles = donnees.articles;
       etat.rayons = donnees.rayons;
+      etat.appris = { ...etat.appris, ...donnees.appris };
       sauver(); fermerFenetre(); afficher();
       montrerToast("Liste restaurée", true);
     };
@@ -1094,27 +1435,37 @@
 
   // ---------- Toast + annuler ----------
   let minuteurToast;
-  function montrerToast(texte, annulable = false) {
+  let actionToast = null;
+  // annulable : bouton « Annuler » ; bouton : { libelle, action } pour une autre action
+  function montrerToast(texte, annulable = false, bouton = null) {
     $("toastTexte").textContent = texte;
-    $("toastAnnuler").style.display = annulable && dernierEtat ? "" : "none";
+    actionToast = bouton ? bouton.action : (annulable && dernierEtat ? annuler : null);
+    $("toastAction").textContent = bouton ? bouton.libelle : "Annuler";
+    $("toastAction").style.display = actionToast ? "" : "none";
     $("toast").classList.add("visible");
     clearTimeout(minuteurToast);
-    minuteurToast = setTimeout(() => $("toast").classList.remove("visible"), 4000);
+    minuteurToast = setTimeout(() => $("toast").classList.remove("visible"), bouton ? 6000 : 4000);
   }
-  $("toastAnnuler").onclick = () => {
+  $("toastAction").onclick = () => {
+    const action = actionToast;
+    $("toast").classList.remove("visible");
+    if (action) action();
+  };
+  function annuler() {
     if (!dernierEtat) return;
     etat = lireDonnees(JSON.parse(dernierEtat)) || etat;
     dernierEtat = null;
     sauver();
     appliquerTheme();
     afficher();
-    $("toast").classList.remove("visible");
-  };
+  }
 
   // Synchronise si la liste est ouverte dans deux onglets
   window.addEventListener("storage", (e) => {
     if (e.key === CLE) { etat = charger(); appliquerTheme(); afficher(); }
   });
+
+  $("btnPartager").onclick = ouvrirPartage;
 
   appliquerTheme();
   afficher();

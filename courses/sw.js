@@ -1,6 +1,6 @@
 // Garde l'application disponible hors connexion (réseau d'abord, cache en secours).
-const CACHE = "mes-courses-v1";
-const FICHIERS = ["./", "./index.html", "./manifest.webmanifest", "./icone.svg"];
+const CACHE = "mes-courses-v3";
+const FICHIERS = ["./", "./index.html", "./manifest.webmanifest", "./icone.svg", "./partage.html"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)));

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Liste de courses</title>
+<meta name="description" content="Une liste de courses partagée, à cocher au magasin.">
+<meta name="theme-color" content="#f4f2ec" id="metaTheme">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.svg">
+<script>
+  try {
+    const t = JSON.parse(localStorage.getItem("mes-courses-v1") || "{}").theme;
+    if (t === "clair") document.documentElement.dataset.theme = "light";
+    if (t === "sombre") document.documentElement.dataset.theme = "dark";
+  } catch (e) {}
+</script>
+<style>
+  :root{
+    --bg:#f4f2ec; --surface:#ffffff; --surface-2:#f0ede6; --border:#e4dfd4;
+    --text-0:#1c201d; --text-1:#5b615c; --text-2:#9aa09a;
+    --accent:#2f8a57; --accent-soft:rgba(47,138,87,0.12); --on-accent:#ffffff;
+    --shadow:0 1px 2px rgba(30,30,20,.05), 0 6px 20px rgba(30,30,20,.05);
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121513; --surface:#1b1f1c; --surface-2:#252b26; --border:#2f3631;
+      --text-0:#edf0eb; --text-1:#a6aea7; --text-2:#6b746d;
+      --accent:#4cbf7c; --accent-soft:rgba(76,191,124,0.15); --on-accent:#0c1a11;
+      --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#121513; --surface:#1b1f1c; --surface-2:#252b26; --border:#2f3631;
+    --text-0:#edf0eb; --text-1:#a6aea7; --text-2:#6b746d;
+    --accent:#4cbf7c; --accent-soft:rgba(76,191,124,0.15); --on-accent:#0c1a11;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+    color-scheme:dark;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text-0); font-family:var(--sans);
+    font-size:17px; line-height:1.35; min-height:100vh;
+    padding-bottom:calc(110px + env(safe-area-inset-bottom));
+  }
+  button{ font:inherit; color:inherit; cursor:pointer; }
+  button:focus:not(:focus-visible){ outline:none; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .page{ max-width:680px; margin:0 auto; padding:0 16px; }
+
+  header{ position:sticky; top:0; z-index:5; background:var(--bg); padding-top:env(safe-area-inset-top); }
+  .entete{ padding:16px 0 4px; }
+  .entete h1{ font-size:25px; margin:0; letter-spacing:-0.02em; }
+  .entete p{ margin:4px 0 0; color:var(--text-1); font-size:14px; }
+  .resume{ padding:10px 0 12px; }
+  .resume-texte{ display:flex; justify-content:space-between; font-size:14px; color:var(--text-1); }
+  .barre{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin-top:7px; }
+  .barre > div{ height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .35s ease; }
+
+  .rayon{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden;
+  }
+  .rayon-tete{
+    width:100%; border:0; background:transparent; text-align:left;
+    display:flex; align-items:center; gap:12px; padding:13px 14px; min-height:56px;
+  }
+  .rayon-emo{ width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center; font-size:19px; background:var(--surface-2); }
+  .rayon-nom{ flex:1; font-weight:650; }
+  .pastille{ font-size:13px; font-weight:600; min-width:26px; text-align:center; padding:2px 8px; border-radius:99px; background:var(--surface-2); color:var(--text-1); }
+  .rayon.fini .pastille{ background:var(--accent); color:var(--on-accent); }
+  .rayon.fini .rayon-nom{ color:var(--text-1); }
+  .chevron{ width:20px; height:20px; color:var(--text-2); transition:transform .28s ease; }
+  .rayon.ferme .chevron{ transform:rotate(-90deg); }
+  .corps{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .28s ease; }
+  .rayon.ferme .corps{ grid-template-rows:0fr; }
+  .corps > div{ overflow:hidden; min-height:0; }
+  .lignes{ border-top:1px solid var(--border); }
+
+  .article{
+    display:flex; align-items:center; gap:14px; min-height:54px;
+    padding:12px 16px; border-top:1px solid var(--border); cursor:pointer; user-select:none;
+  }
+  .article:first-child{ border-top:0; }
+  .article .nom{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .article .quantite{ flex:none; font-size:13px; color:var(--text-1); background:var(--surface-2); border-radius:99px; padding:2px 9px; }
+  .article input{
+    appearance:none; -webkit-appearance:none; margin:0; flex:none;
+    width:26px; height:26px; border-radius:8px; border:2px solid var(--text-2);
+    display:grid; place-items:center; transition:background-color .15s, border-color .15s;
+  }
+  .article input::after{
+    content:""; width:7px; height:13px; margin-top:-3px;
+    border:solid var(--on-accent); border-width:0 3px 3px 0;
+    transform:rotate(45deg) scale(0); transition:transform .15s;
+  }
+  .article input:checked{ background:var(--accent); border-color:var(--accent); }
+  .article input:checked::after{ transform:rotate(45deg) scale(1); }
+  .article.pris .nom{ text-decoration:line-through; color:var(--text-2); }
+  .article.pris .quantite{ opacity:.5; }
+
+  .message{
+    text-align:center; color:var(--text-1); background:var(--surface);
+    border:1px dashed var(--border); border-radius:16px; padding:30px 18px; margin:16px 0;
+  }
+  .message .gros{ font-size:38px; display:block; margin-bottom:8px; }
+  .message p{ margin:0; }
+  .message.bravo{ border-style:solid; border-color:var(--accent); background:var(--accent-soft); color:var(--text-0); }
+
+  .barre-bas{
+    position:fixed; left:0; right:0; bottom:0; z-index:5;
+    background:linear-gradient(to top, var(--bg) 65%, transparent);
+    padding:18px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .barre-bas .page{ display:flex; gap:10px; padding:0; }
+  .barre-bas button, .barre-bas a{
+    flex:1; padding:15px 14px; border-radius:15px; text-align:center; text-decoration:none;
+    border:1px solid var(--border); background:var(--surface); color:var(--text-0);
+    font-weight:650; box-shadow:var(--shadow);
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); z-index:30;
+    transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--text-0); color:var(--bg); padding:10px 16px; border-radius:99px; font-size:15px;
+    transition:opacity .2s, transform .2s; pointer-events:none; width:max-content; max-width:calc(100% - 32px);
+  }
+  .toast.visible{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="page">
+    <div class="entete">
+      <h1>🛒 Liste de courses</h1>
+      <p id="txtDate"></p>
+    </div>
+    <div class="resume" id="resume" hidden>
+      <div class="resume-texte"><span id="txtResume"></span><span id="txtResume2"></span></div>
+      <div class="barre"><div id="barreProgression"></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="liste"></main>
+
+<div class="barre-bas" id="barreBas" hidden>
+  <div class="page">
+    <button id="btnImporter">Ajouter à mes courses</button>
+    <button id="btnToutDecocher" hidden>Tout décocher</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const liste = $("liste");
+  let groupes = [];   // [{ rayon, emoji, articles: [{ nom, quantite }] }]
+  let coches = {};    // "indexRayon-indexArticle" → true
+  let cleCoches = "";
+
+  function echapper(texte) {
+    return String(texte).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+  function normaliser(texte) {
+    return texte.trim().toLocaleLowerCase("fr").replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+  function pluriel(n, mot) { return `${n} ${mot}${n > 1 ? "s" : ""}`; }
+
+  // ---------- Lecture du lien ----------
+  function depuisBase64url(texte) {
+    const b64 = texte.replace(/-/g, "+").replace(/_/g, "/");
+    const binaire = atob(b64 + "===".slice((b64.length + 3) % 4));
+    return Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+  }
+
+  async function lireLien() {
+    const code = decodeURIComponent(location.hash.slice(1));
+    if (!code) return null;
+    let octets = depuisBase64url(code.slice(1));
+    if (code[0] === "z") {
+      if (typeof DecompressionStream !== "function") throw new Error("ancien navigateur");
+      const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      octets = new Uint8Array(await new Response(flux).arrayBuffer());
+    } else if (code[0] !== "j") {
+      return null;
+    }
+    const d = JSON.parse(new TextDecoder().decode(octets));
+    if (!Array.isArray(d.r)) return null;
+    return {
+      date: d.d,
+      groupes: d.r.map(([rayon, emoji, articles]) => ({
+        rayon: String(rayon), emoji: String(emoji || "🏷️"),
+        articles: (articles || []).map(([nom, quantite]) => ({ nom: String(nom), quantite: quantite ? String(quantite) : "" }))
+      })).filter((g) => g.articles.length)
+    };
+  }
+
+  // Petite empreinte du lien, pour retenir les coches de cette liste-là
+  function empreinte(texte) {
+    let h = 5381;
+    for (let i = 0; i < texte.length; i++) h = ((h << 5) + h + texte.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
+  function sauverCoches() {
+    try { localStorage.setItem(cleCoches, JSON.stringify(coches)); } catch (e) {}
+  }
+
+  // ---------- Affichage ----------
+  function afficher() {
+    const total = groupes.reduce((n, g) => n + g.articles.length, 0);
+    const nbPris = Object.values(coches).filter(Boolean).length;
+    $("resume").hidden = false;
+    $("txtResume").textContent = `${nbPris} / ${total} dans le caddie`;
+    $("txtResume2").textContent = nbPris === total ? "Tout est pris ✓" : pluriel(total - nbPris, "restant");
+    $("barreProgression").style.width = `${(nbPris / total) * 100}%`;
+    $("btnToutDecocher").hidden = nbPris === 0;
+
+    let html = nbPris === total
+      ? `<div class="message bravo"><span class="gros">🎉</span><p><strong>Tout est dans le caddie !</strong></p></div>`
+      : "";
+    groupes.forEach((g, ir) => {
+      const lignes = g.articles.map((a, ia) => ({ ...a, id: `${ir}-${ia}`, pris: !!coches[`${ir}-${ia}`] }))
+        .sort((x, y) => x.pris - y.pris);
+      const restants = lignes.filter((a) => !a.pris).length;
+      const fini = restants === 0;
+      html += `
+        <section class="rayon${fini ? " fini ferme" : ""}">
+          <button class="rayon-tete" aria-expanded="${!fini}">
+            <span class="rayon-emo">${echapper(g.emoji)}</span>
+            <span class="rayon-nom">${echapper(g.rayon)}</span>
+            <span class="pastille">${restants || "✓"}</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="corps"><div><div class="lignes">
+            ${lignes.map((a) => `
+              <label class="article${a.pris ? " pris" : ""}">
+                <input type="checkbox" data-id="${a.id}"${a.pris ? " checked" : ""}>
+                <span class="nom">${echapper(a.nom)}</span>
+                ${a.quantite ? `<span class="quantite">${echapper(a.quantite)}</span>` : ""}
+              </label>`).join("")}
+          </div></div></div>
+        </section>`;
+    });
+    liste.innerHTML = html;
+  }
+
+  liste.addEventListener("change", (e) => {
+    const id = e.target.dataset.id;
+    if (!id) return;
+    if (e.target.checked) coches[id] = true; else delete coches[id];
+    e.target.closest(".article").classList.toggle("pris", e.target.checked);
+    if (e.target.checked && navigator.vibrate) navigator.vibrate(12);
+    sauverCoches();
+    setTimeout(afficher, 300);
+  });
+
+  liste.addEventListener("click", (e) => {
+    const tete = e.target.closest(".rayon-tete");
+    if (!tete) return;
+    const section = tete.closest(".rayon");
+    const fermer = !section.classList.contains("ferme");
+    section.classList.toggle("ferme", fermer);
+    tete.setAttribute("aria-expanded", String(!fermer));
+  });
+
+  $("btnToutDecocher").onclick = () => {
+    coches = {};
+    sauverCoches();
+    afficher();
+  };
+
+  // Ajoute les articles de ce lien dans « Mes courses » sur ce téléphone
+  $("btnImporter").onclick = () => {
+    const CLE = "mes-courses-v1";
+    let etat;
+    try { etat = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
+    if (!etat || !Array.isArray(etat.articles) || !Array.isArray(etat.rayons)) {
+      etat = {
+        version: 2, articles: [], mode: "preparer", fermes: { preparer: [], magasin: [] }, theme: "auto", appris: {},
+        rayons: ["Fruits & légumes", "Boulangerie", "Crèmerie & frais", "Viande & poisson", "Épicerie",
+                 "Surgelés", "Boissons", "Hygiène & beauté", "Maison & entretien", "Autre"]
+      };
+    }
+    for (const g of groupes) {
+      if (!etat.rayons.includes(g.rayon)) etat.rayons.push(g.rayon);
+      for (const a of g.articles) {
+        const existant = etat.articles.find((x) => normaliser(String(x.nom || "")) === normaliser(a.nom));
+        if (existant) {
+          existant.aAcheter = true;
+          existant.ignore = false;
+          if (a.quantite) existant.quantite = a.quantite;
+        } else {
+          etat.articles.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            nom: a.nom, rayon: g.rayon, quantite: a.quantite, aAcheter: true, pris: false
+          });
+        }
+      }
+    }
+    try {
+      localStorage.setItem(CLE, JSON.stringify(etat));
+      location.href = "./";
+    } catch (e) {
+      montrerToast("Impossible d'enregistrer sur ce téléphone");
+    }
+  };
+
+  let minuteur;
+  function montrerToast(texte) {
+    $("toast").textContent = texte;
+    $("toast").classList.add("visible");
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => $("toast").classList.remove("visible"), 3500);
+  }
+
+  async function demarrer() {
+    $("metaTheme").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    let donnees = null;
+    try {
+      donnees = await lireLien();
+    } catch (e) {
+      liste.innerHTML = `<div class="message"><span class="gros">😕</span><p>Ce navigateur est trop ancien pour lire ce lien.<br>Essaie avec Safari ou Chrome à jour.</p></div>`;
+      return;
+    }
+    if (!donnees || !donnees.groupes.length) {
+      liste.innerHTML = `<div class="message"><span class="gros">🔗</span><p>Ce lien ne contient pas de liste.<br>Demande à la personne de te le renvoyer en entier.</p></div>`;
+      return;
+    }
+    groupes = donnees.groupes;
+    if (donnees.date) {
+      const date = new Date(donnees.date + "T12:00:00");
+      if (!isNaN(date)) $("txtDate").textContent = `Partagée le ${date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`;
+    }
+    cleCoches = "mes-courses-partage:" + empreinte(location.hash);
+    try { coches = JSON.parse(localStorage.getItem(cleCoches) || "{}") || {}; } catch (e) { coches = {}; }
+    $("barreBas").hidden = false;
+    afficher();
+  }
+
+  window.addEventListener("hashchange", () => location.reload());
+  demarrer();
+})();
+</script>
+</body>
+</html>

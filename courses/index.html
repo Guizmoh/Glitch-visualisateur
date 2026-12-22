@@ -509,6 +509,9 @@
     return meilleur && meilleur.rayon;
   }
 
+  const DANS_APPLI = /MesCoursesApp\//.test(navigator.userAgent);
+  const SUR_ANDROID = /Android/i.test(navigator.userAgent);
+
   const THEMES = { auto: "Automatique", clair: "Clair", sombre: "Sombre" };
   const ICONES_THEME = { auto: "#i-auto", clair: "#i-soleil", sombre: "#i-lune" };
 
@@ -1113,8 +1116,10 @@
         <button id="mPartager"><span class="emo">📤</span>Partager la liste (lien, image, texte)</button>
         <button id="mRayons"><span class="emo">🗂️</span>Ordre des rayons</button>
         <button id="mSauvegarde"><span class="emo">💾</span>Sauvegarder / restaurer ma liste</button>
+        ${SUR_ANDROID && !DANS_APPLI ? `<button id="mApk"><span class="emo">📲</span>Installer l'appli Android</button>` : ""}
         <button class="danger" id="mVider"><span class="emo">🗑️</span>Effacer tous mes articles</button>
       </div>`);
+    if ($("mApk")) $("mApk").onclick = () => { location.href = "mes-courses.apk"; };
     $("choixTheme").onclick = (e) => {
       const b = e.target.closest("[data-theme]");
       if (!b) return;
@@ -1470,8 +1475,9 @@
   appliquerTheme();
   afficher();
 
-  // Fonctionne hors connexion (pratique au fond du magasin)
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // Fonctionne hors connexion (pratique au fond du magasin).
+  // Dans l'appli Android, les fichiers viennent déjà de l'APK : pas besoin.
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !DANS_APPLI) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 })();

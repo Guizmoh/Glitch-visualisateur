@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fond_icone">#2F8A57</color>
+    <style name="Theme.MesCourses" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F2EC</item>
+        <item name="android:statusBarColor">#F4F2EC</item>
+        <item name="android:navigationBarColor">#F4F2EC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -16,7 +16,7 @@ trap 'rm -rf "$TRAVAIL"' EXIT
 
 # 1. La page web, rangée dans l'APK
 mkdir -p "$TRAVAIL/assets/courses"
-cp "$ICI/../index.html" "$ICI/../partage.html" "$ICI/../icone.svg" "$ICI/../manifest.webmanifest" "$TRAVAIL/assets/courses/"
+cp "$ICI/../index.html" "$ICI/../partage.html" "$ICI/../direct.js" "$ICI/../icone.svg" "$ICI/../manifest.webmanifest" "$TRAVAIL/assets/courses/"
 
 # 2. Ressources (icônes, thème) et manifeste
 "$OUTILS/aapt2" compile --dir "$ICI/res" -o "$TRAVAIL/res.zip"

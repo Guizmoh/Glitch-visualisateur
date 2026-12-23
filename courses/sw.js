@@ -1,6 +1,6 @@
 // Garde l'application disponible hors connexion (réseau d'abord, cache en secours).
-const CACHE = "mes-courses-v3";
-const FICHIERS = ["./", "./index.html", "./manifest.webmanifest", "./icone.svg", "./partage.html"];
+const CACHE = "mes-courses-v4";
+const FICHIERS = ["./", "./index.html", "./manifest.webmanifest", "./icone.svg", "./partage.html", "./direct.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)));
@@ -15,7 +15,8 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
+  // Seulement les fichiers de l'appli : la liste en direct (Firebase) passe à côté
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then((reponse) => {

@@ -56,6 +56,13 @@
   .entete{ padding:16px 0 4px; }
   .entete h1{ font-size:25px; margin:0; letter-spacing:-0.02em; }
   .entete p{ margin:4px 0 0; color:var(--text-1); font-size:14px; }
+  .entete .statut{ display:inline-flex; align-items:center; gap:7px; font-weight:600; color:var(--text-0); }
+  .statut .point{ width:8px; height:8px; border-radius:50%; background:var(--accent); animation:pouls 1.8s ease-in-out infinite; }
+  .statut.hors-ligne, .statut.connexion{ color:var(--text-1); }
+  .statut.hors-ligne .point, .statut.connexion .point{ background:var(--text-2); animation:none; }
+  .statut.refuse .point{ background:#d0503f; animation:none; }
+  .statut.fini .point{ display:none; }
+  @keyframes pouls{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
   .resume{ padding:10px 0 12px; }
   .resume-texte{ display:flex; justify-content:space-between; font-size:14px; color:var(--text-1); }
   .barre{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin-top:7px; }
@@ -139,6 +146,7 @@
     <div class="entete">
       <h1>🛒 Liste de courses</h1>
       <p id="txtDate"></p>
+      <p id="txtStatut" class="statut" hidden><span class="point"></span><span id="txtStatutTexte"></span></p>
     </div>
     <div class="resume" id="resume" hidden>
       <div class="resume-texte"><span id="txtResume"></span><span id="txtResume2"></span></div>
@@ -157,15 +165,18 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="direct.js"></script>
 <script>
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
   const liste = $("liste");
-  let groupes = [];   // [{ rayon, emoji, articles: [{ nom, quantite }] }]
-  let coches = {};    // "indexRayon-indexArticle" → true
+  let groupes = [];   // [{ rayon, emoji, articles: [{ id, nom, quantite }] }]
+  let coches = {};    // id de l'article → true
   let cleCoches = "";
+  let suivi = null;   // liste en direct (direct.js), sinon null
+  const replis = {};  // rayon → true (replié) / false (ouvert) quand on l'a touché à la main
 
   function echapper(texte) {
     return String(texte).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -186,6 +197,7 @@
   async function lireLien() {
     const code = decodeURIComponent(location.hash.slice(1));
     if (!code) return null;
+    if (code[0] === "d") return window.ListeDirecte && ListeDirecte.valide(code.slice(1)) ? { direct: code.slice(1) } : null;
     let octets = depuisBase64url(code.slice(1));
     if (code[0] === "z") {
       if (typeof DecompressionStream !== "function") throw new Error("ancien navigateur");
@@ -219,24 +231,30 @@
   // ---------- Affichage ----------
   function afficher() {
     const total = groupes.reduce((n, g) => n + g.articles.length, 0);
+    if (!total) {
+      $("resume").hidden = true;
+      liste.innerHTML = `<div class="message"><span class="gros">🗒️</span><p>La liste est vide pour l'instant.</p></div>`;
+      return;
+    }
     const nbPris = Object.values(coches).filter(Boolean).length;
     $("resume").hidden = false;
     $("txtResume").textContent = `${nbPris} / ${total} dans le caddie`;
     $("txtResume2").textContent = nbPris === total ? "Tout est pris ✓" : pluriel(total - nbPris, "restant");
     $("barreProgression").style.width = `${(nbPris / total) * 100}%`;
-    $("btnToutDecocher").hidden = nbPris === 0;
+    $("btnToutDecocher").hidden = nbPris === 0 || !!suivi; // en direct : chacun décoche ce qu'il veut
 
     let html = nbPris === total
       ? `<div class="message bravo"><span class="gros">🎉</span><p><strong>Tout est dans le caddie !</strong></p></div>`
       : "";
-    groupes.forEach((g, ir) => {
-      const lignes = g.articles.map((a, ia) => ({ ...a, id: `${ir}-${ia}`, pris: !!coches[`${ir}-${ia}`] }))
+    groupes.forEach((g) => {
+      const lignes = g.articles.map((a) => ({ ...a, pris: !!coches[a.id] }))
         .sort((x, y) => x.pris - y.pris);
       const restants = lignes.filter((a) => !a.pris).length;
       const fini = restants === 0;
+      const ferme = g.rayon in replis ? replis[g.rayon] : fini; // un rayon fini se replie tout seul
       html += `
-        <section class="rayon${fini ? " fini ferme" : ""}">
-          <button class="rayon-tete" aria-expanded="${!fini}">
+        <section class="rayon${fini ? " fini" : ""}${ferme ? " ferme" : ""}" data-rayon="${echapper(g.rayon)}">
+          <button class="rayon-tete" aria-expanded="${!ferme}">
             <span class="rayon-emo">${echapper(g.emoji)}</span>
             <span class="rayon-nom">${echapper(g.rayon)}</span>
             <span class="pastille">${restants || "✓"}</span>
@@ -259,10 +277,12 @@
     const id = e.target.dataset.id;
     if (!id) return;
     if (e.target.checked) coches[id] = true; else delete coches[id];
+    delete replis[e.target.closest(".rayon").dataset.rayon]; // le rayon se replie s'il est fini
     e.target.closest(".article").classList.toggle("pris", e.target.checked);
     if (e.target.checked && navigator.vibrate) navigator.vibrate(12);
-    sauverCoches();
-    setTimeout(afficher, 300);
+    if (suivi) suivi.poser(`a/${id}/p`, e.target.checked || null);
+    else sauverCoches();
+    afficherBientot(300);
   });
 
   liste.addEventListener("click", (e) => {
@@ -270,6 +290,7 @@
     if (!tete) return;
     const section = tete.closest(".rayon");
     const fermer = !section.classList.contains("ferme");
+    replis[section.dataset.rayon] = fermer;
     section.classList.toggle("ferme", fermer);
     tete.setAttribute("aria-expanded", String(!fermer));
   });
@@ -316,6 +337,73 @@
     }
   };
 
+  let minuteurAffichage;
+  function afficherBientot(delai) {
+    clearTimeout(minuteurAffichage);
+    minuteurAffichage = setTimeout(afficher, delai);
+  }
+
+  // ---------- Liste en direct ----------
+  // Les coches passent d'un téléphone à l'autre (voir direct.js)
+  const STATUTS = {
+    connexion: "Connexion…",
+    direct: "En direct : coches partagées",
+    "hors-ligne": "Hors connexion : tes coches partiront au retour du réseau",
+    refuse: "Accès refusé à cette liste"
+  };
+  let statut = "";
+  let fini = false;
+
+  function majStatut() {
+    $("txtStatut").hidden = false;
+    $("txtStatut").className = `statut ${fini ? "fini" : statut}`;
+    $("txtStatutTexte").textContent = fini ? "✅ Courses terminées" : STATUTS[statut] || "";
+  }
+
+  function lireVue(vue) {
+    const parRayon = new Map();
+    coches = {};
+    for (const [id, x] of Object.entries((vue && vue.a) || {})) {
+      if (!x || typeof x !== "object") continue;
+      const rayon = String(x.r || "Autre");
+      if (!parRayon.has(rayon)) parRayon.set(rayon, { rayon, emoji: String(x.e || "🏷️"), ordre: Number(x.o) || 0, articles: [] });
+      parRayon.get(rayon).articles.push({ id, nom: String(x.n || "?"), quantite: x.q ? String(x.q) : "" });
+      if (x.p) coches[id] = true;
+    }
+    groupes = [...parRayon.values()].sort((a, b) => (a.ordre - b.ordre) || a.rayon.localeCompare(b.rayon, "fr"));
+    for (const g of groupes) g.articles.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    fini = !!(vue && vue.fini);
+    if (vue && vue.d) afficherDate(vue.d);
+  }
+
+  function suivreDirect(id) {
+    liste.innerHTML = `<div class="message"><span class="gros">⏳</span><p>Chargement de la liste…</p></div>`;
+    let premiere = true;
+    suivi = ListeDirecte.suivre(id, (vue) => {
+      if (vue === null) {
+        liste.innerHTML = `<div class="message"><span class="gros">🔗</span><p>Cette liste en direct n'existe plus.<br>Demande à la personne de te renvoyer le lien.</p></div>`;
+        $("resume").hidden = true;
+        $("barreBas").hidden = true;
+        return;
+      }
+      lireVue(vue);
+      majStatut();
+      $("barreBas").hidden = false;
+      if (premiere) { premiere = false; afficher(); } else afficherBientot(120);
+    }, (s) => {
+      statut = s;
+      majStatut();
+      if (s === "refuse" && premiere) {
+        liste.innerHTML = `<div class="message"><span class="gros">🔒</span><p>Impossible d'ouvrir cette liste en direct.<br>Réessaie un peu plus tard.</p></div>`;
+      }
+    });
+  }
+
+  function afficherDate(jour) {
+    const date = new Date(jour + "T12:00:00");
+    if (!isNaN(date)) $("txtDate").textContent = `Partagée le ${date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`;
+  }
+
   let minuteur;
   function montrerToast(texte) {
     $("toast").textContent = texte;
@@ -333,15 +421,17 @@
       liste.innerHTML = `<div class="message"><span class="gros">😕</span><p>Ce navigateur est trop ancien pour lire ce lien.<br>Essaie avec Safari ou Chrome à jour.</p></div>`;
       return;
     }
+    if (donnees && donnees.direct) {
+      suivreDirect(donnees.direct);
+      return;
+    }
     if (!donnees || !donnees.groupes.length) {
       liste.innerHTML = `<div class="message"><span class="gros">🔗</span><p>Ce lien ne contient pas de liste.<br>Demande à la personne de te le renvoyer en entier.</p></div>`;
       return;
     }
     groupes = donnees.groupes;
-    if (donnees.date) {
-      const date = new Date(donnees.date + "T12:00:00");
-      if (!isNaN(date)) $("txtDate").textContent = `Partagée le ${date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`;
-    }
+    groupes.forEach((g, ir) => g.articles.forEach((a, ia) => { a.id = `${ir}-${ia}`; }));
+    if (donnees.date) afficherDate(donnees.date);
     cleCoches = "mes-courses-partage:" + empreinte(location.hash);
     try { coches = JSON.parse(localStorage.getItem(cleCoches) || "{}") || {}; } catch (e) { coches = {}; }
     $("barreBas").hidden = false;
